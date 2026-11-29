@@ -13,7 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/useAppStore';
 import { Song, BandMember, LiveSessionPayload } from '@/types';
 import { liveSyncService } from '@/services/liveSyncService';
-import { getSongs, addSong, updateSong, deleteSong, deleteAllSongs, getBandMembers, subscribeToSongs, getSongsPlus, addSongPlus, updateSongPlus, deleteSongPlus, deleteAllSongsPlus, uploadSongPlusTextToStorage } from '@/services/firebaseService';
+import { getSongs, addSong, updateSong, deleteSong, deleteAllSongs, getBandMembers, subscribeToSongs, getSongsPlus, addSongPlus, updateSongPlus, deleteSongPlus, deleteAllSongsPlus } from '@/services/firebaseService';
 import { AddSongForm } from '@/components/add-song-form';
 import { SongLyricsViewer } from '@/components/song-lyrics-viewer';
 import { AudioRecorder } from '@/components/audio-recorder';
@@ -382,9 +382,9 @@ export default function RepertoireScreen() {
           if (repertoireTab === 'zpevnik_plus') {
             newSongId = await addSongPlus(activeBand.id, newSongData);
             if (item.lyrics) {
-              uploadSongPlusTextToStorage(activeBand.id, item.title, item.lyrics, item.fileName)
-                .then(res => updateSongPlus(activeBand.id, newSongId, { lyrics: res.storageUrl }))
-                .catch(e => console.log(e));
+              /* removed */
+                /* removed */
+                /* removed */
             }
           } else {
             newSongId = await addSong(activeBand.id, newSongData);
