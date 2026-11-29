@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { View, StyleSheet, TextInput, ScrollView, Pressable, Alert, Platform, Modal, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 import { SymbolView } from 'expo-symbols';
 
 import { ThemedText } from './themed-text';
@@ -186,17 +187,14 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
         setFileName(asset.name);
         setFileSource(source);
 
-        const lowerName = asset.name.toLowerCase();
-        if (lowerName.endsWith('.txt') || lowerName.endsWith('.chordpro') || lowerName.endsWith('.pro')) {
-          try {
-            const resp = await fetch(asset.uri);
-            const textContent = await resp.text();
-            if (textContent) {
-              setLyrics(fixCzechDiacritics(textContent));
-            }
-          } catch (err) {
-            console.log("Nelze automaticky předvyplnit text ze souboru:", err);
+        try {
+          // Použijeme nativní čtečku FileSystem (funkční pro content:// i file:// adresy v mobilu)
+          const textContent = await FileSystem.readAsStringAsync(asset.uri);
+          if (textContent && textContent.trim()) {
+            setLyrics(fixCzechDiacritics(textContent));
           }
+        } catch (err) {
+          console.log("Nelze přečíst text ze souboru přes FileSystem:", err);
         }
       }
     } catch (e) {
