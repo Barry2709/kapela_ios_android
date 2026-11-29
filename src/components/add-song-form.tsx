@@ -191,7 +191,7 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
           try {
             const resp = await fetch(asset.uri);
             const textContent = await resp.text();
-            if (textContent && !lyrics) {
+            if (textContent) {
               setLyrics(fixCzechDiacritics(textContent));
             }
           } catch (err) {
