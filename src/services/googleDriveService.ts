@@ -47,8 +47,8 @@ export const downloadGoogleDriveFile = async (accessToken: string, fileId: strin
     const localUri = `${cacheDir}${Date.now()}_${fileName}`;
     const downloadUrl = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
 
-    // Paralelně zkusíme stáhnout přímo do paměti přes HTTP (fetch)
-    // To je mnohem spolehlivější pro extrakci textu z octet-streamů na Google Disku
+    // 1. Primárně se vždy pokusíme stáhnout text přímo do paměti přes HTTP (fetch)
+    // To je mnohem spolehlivější pro extrakci textu z octet-streamů a netypových přípon na Google Disku
     let textContent = '';
     const lowerName = fileName.toLowerCase();
     const isTextFile = lowerName.endsWith('.txt') || lowerName.endsWith('.chordpro') || lowerName.endsWith('.pro') || lowerName.endsWith('.chopro');
@@ -67,23 +67,25 @@ export const downloadGoogleDriveFile = async (accessToken: string, fileId: strin
       }
     }
 
-    // Standardně soubor uložíme i do paměti zařízení pro použití jako přílohu
-    const res = await FileSystem.downloadAsync(downloadUrl, localUri, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
+    // 2. Standardně soubor uložíme i do paměti zařízení pro použití jako přílohu
+    let finalUri = '';
+    try {
+      const res = await FileSystem.downloadAsync(downloadUrl, localUri, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      finalUri = res.uri;
 
-    // Fallback: Pokud se nepovedlo přečíst z fetch, zkusíme to z lokálního uložení
-    if (isTextFile && !textContent) {
-      try {
-        const readContent = await FileSystem.readAsStringAsync(res.uri, { encoding: 'utf8' });
+      // Fallback: Pokud se nepovedlo přečíst z fetch, zkusíme to z lokálního uložení
+      if (isTextFile && !textContent) {
+        const readContent = await FileSystem.readAsStringAsync(res.uri, { encoding: 'utf8' } as any);
         textContent = fixCzechDiacritics(readContent);
-      } catch (readErr) {
-        console.log('Nelze přečíst text souboru přes FileSystem:', readErr);
       }
+    } catch (e) {
+      console.log('Chyba pri ukladani do FS:', e);
     }
 
     return {
-      uri: res.uri,
+      uri: finalUri || localUri,
       name: fileName,
       textContent,
     };
