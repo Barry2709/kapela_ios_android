@@ -864,7 +864,7 @@ export default function RepertoireScreen() {
               <ActivityIndicator size="large" color="#2196f3" />
               <ThemedText type="smallBold" themeColor="textSecondary" style={{ marginTop: 12 }}>
                 {repertoireTab === 'zpevnik_plus'
-                  ? (initialSyncMessage || t('repertoire.loadingSongsPlus') || 'Načítám písně ze Zpěvníku+...')
+                  ? (t('repertoire.loadingSongsPlus') || 'Načítám písně ze Zpěvníku+...')
                   : (t('repertoire.loadingSongs') || 'Načítám písně...')}
               </ThemedText>
             </View>

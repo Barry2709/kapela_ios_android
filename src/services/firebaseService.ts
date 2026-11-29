@@ -4,7 +4,6 @@ import { ref, uploadBytes, getDownloadURL, listAll, deleteObject } from 'firebas
 import { db, storage } from '@/config/firebase';
 import { Band, BandMember, Rehearsal, Concert, Inquiry, Song, Absence, LiveSessionPayload, Transaction, Vehicle, Ride, Fan, PhotoAlbum, AlbumPhoto } from '@/types';
 import { fixCzechDiacritics, capitalizeFirstLetter } from '@/utils/diacritics';
-import { getLocalZpevnikPlusIndex, saveLocalZpevnikPlusIndex, fetchAndCacheSongLyrics } from './zpevnikPlusCacheService';
 import { sendExpoPushNotifications } from './notificationService';
 import { getTranslation } from '@/utils/i18n';
 
@@ -1132,87 +1131,23 @@ export const getSongs = async (bandId: string): Promise<Song[]> => {
 
 // --- REPERTOÁR PLUS (SONGS PLUS) ---
 export const getSongsPlus = async (bandId: string, onProgress?: (msg: string) => void): Promise<Song[]> => {
-  // 1. Nejdříve zkusit bleskově načíst lokální index ze zařízení
-  const localIndex = await getLocalZpevnikPlusIndex();
-
-  if (localIndex.length > 0) {
-    // 2A. Máme data -> vrátit je hned a na pozadí tiše aktualizovat z Firebase Storage
-    (async () => {
-      try {
-        let folderRef = ref(storage, 'Zpevnik_plus');
-        let result = await listAll(folderRef);
-        if (!result.items || result.items.length === 0) {
-          folderRef = ref(storage, 'gs://naplech-96e9e.firebasestorage.app/Zpevnik_plus');
-          result = await listAll(folderRef);
-        }
-        if (result.items && result.items.length > 0) {
-          const storageSongs = result.items.map((itemRef) => {
-            const rawName = itemRef.name;
-            let title = rawName.replace(/\.(chordpro|pro|txt|chopro)$/i, '');
-            return {
-              id: `storage_${itemRef.name}`,
-              bandId: 'global_zpevnik_plus',
-              title: fixCzechDiacritics(title || rawName),
-              artist: '',
-              lyrics: '',
-              fileName: rawName,
-              fileUri: '',
-              fileSource: 'gdrive' as const,
-              isLive: true,
-              createdAt: Date.now(),
-            } as Song;
-          });
-          saveLocalZpevnikPlusIndex(storageSongs);
-        }
-      } catch (e) {
-        console.log('[Offline] Nepodařilo se aktualizovat index ze Storage:', e);
-      }
-    })();
-
-    return localIndex;
-  } else {
-    // 2B. Lokální index je prázdný (první start!) -> musíme počkat na stažení a pak ho vrátit
-    try {
-      if (onProgress) onProgress('Připojuji k Firebase Storage...');
-      let folderRef = ref(storage, 'Zpevnik_plus');
-      let result = await listAll(folderRef);
-
-      if (!result.items || result.items.length === 0) {
-        folderRef = ref(storage, 'gs://naplech-96e9e.firebasestorage.app/Zpevnik_plus');
-        result = await listAll(folderRef);
-      }
-
-      if (result.items && result.items.length > 0) {
-        if (onProgress) onProgress(`Zpracovávám ${result.items.length} skladeb...`);
-        const storageSongs = result.items.map((itemRef) => {
-          const rawName = itemRef.name;
-          let title = rawName.replace(/\.(chordpro|pro|txt|chopro)$/i, '');
-          return {
-            id: `storage_${itemRef.name}`,
-            bandId: 'global_zpevnik_plus',
-            title: fixCzechDiacritics(title || rawName),
-            artist: '',
-            lyrics: '',
-            fileName: rawName,
-            fileUri: '',
-            fileSource: 'gdrive' as const,
-            isLive: true,
-            createdAt: Date.now(),
-          } as Song;
-        });
-        await saveLocalZpevnikPlusIndex(storageSongs);
-        return storageSongs;
-      }
-    } catch (e) {
-      console.log('[Offline] První stažení selhalo:', e);
-    }
+  if (!bandId) return [];
+  try {
+    const colRef = collection(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela');
+    const snapshot = await getDocs(colRef);
+    return snapshot.docs.map(docSnap => ({
+      id: docSnap.id,
+      ...docSnap.data(),
+    } as Song));
+  } catch (e) {
+    console.error("Nepodařilo se načíst písně ze Zpevnik_plus_kapela:", e);
     return [];
   }
 };
 
 export const addSongPlus = async (bandId: string, songData: Omit<Song, 'id'>): Promise<string> => {
   if (!bandId) throw new Error("Chybí ID kapely.");
-  const colRef = collection(db, BANDS_COLLECTION, bandId, 'songs_plus');
+  const colRef = collection(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela');
   const docRef = await addDoc(colRef, sanitizeFirestoreData({ ...songData, createdAt: Date.now() }));
   await setDoc(docRef, { id: docRef.id }, { merge: true });
   return docRef.id;
@@ -1220,20 +1155,20 @@ export const addSongPlus = async (bandId: string, songData: Omit<Song, 'id'>): P
 
 export const updateSongPlus = async (bandId: string, songId: string, updates: Partial<Song>): Promise<void> => {
   if (!bandId || !songId) return;
-  const docRef = doc(db, BANDS_COLLECTION, bandId, 'songs_plus', songId);
+  const docRef = doc(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela', songId);
   const safeUpdates = sanitizeFirestoreData({ ...updates, updatedAt: Date.now() });
   await setDoc(docRef, safeUpdates, { merge: true });
 };
 
 export const deleteSongPlus = async (bandId: string, songId: string): Promise<void> => {
   if (!bandId || !songId) return;
-  const docRef = doc(db, BANDS_COLLECTION, bandId, 'songs_plus', songId);
+  const docRef = doc(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela', songId);
   await deleteDoc(docRef);
 };
 
 export const deleteAllSongsPlus = async (bandId: string): Promise<void> => {
   if (!bandId) return;
-  const colRef = collection(db, BANDS_COLLECTION, bandId, 'songs_plus');
+  const colRef = collection(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela');
   const snapshot = await getDocs(colRef);
   const deletePromises = snapshot.docs.map(docSnap => deleteDoc(doc(colRef, docSnap.id)));
   await Promise.all(deletePromises);
@@ -1425,7 +1360,7 @@ export const uploadSongPlusTextToStorage = async (
   if (!bandId) throw new Error("Chybí ID kapely.");
 
   const storageFilename = getSongStorageFilename(songTitle, fileName);
-  const path = `${BANDS_COLLECTION}/${bandId}/songs_plus/${storageFilename}`;
+  const path = `${BANDS_COLLECTION}/${bandId}/Zpevnik_plus_kapela/${storageFilename}`;
   const storageRef = ref(storage, path);
 
   const cleanLyrics = fixCzechDiacritics(lyrics || '');
@@ -1974,45 +1909,5 @@ export const saveUserLanguageToFirebase = async (
 
 
 
-// --- NAČÍTÁNÍ PÍSNÍ Z FIREBASE STORAGE SLOŽKY Zpevnik_plus (OFFLINE-FIRST + INDEX) ---
-export const getStorageZpevnikPlusSongs = async (): Promise<Song[]> => {
-  try {
-    let folderRef = ref(storage, 'Zpevnik_plus');
-    let result = await listAll(folderRef);
 
-    if (!result.items || result.items.length === 0) {
-      folderRef = ref(storage, 'gs://naplech-96e9e.firebasestorage.app/Zpevnik_plus');
-      result = await listAll(folderRef);
-    }
-
-    if (result.items && result.items.length > 0) {
-      const storageSongs = result.items.map((itemRef) => {
-        const rawName = itemRef.name;
-        let title = rawName.replace(/\.(chordpro|pro|txt|chopro)$/i, '');
-
-        return {
-          id: `storage_${itemRef.name}`,
-          bandId: 'global_zpevnik_plus',
-          title: fixCzechDiacritics(title || rawName),
-          artist: '',
-          lyrics: '',
-          fileName: rawName,
-          fileUri: '',
-          fileSource: 'gdrive' as const,
-          isLive: true,
-          createdAt: Date.now(),
-        } as Song;
-      });
-
-      if (storageSongs.length > 0) {
-        saveLocalZpevnikPlusIndex(storageSongs);
-        return storageSongs;
-      }
-    }
-  } catch (e) {
-    console.log('[Offline / Offline režim] Načítám lokální index Zpěvníku+ ze zařízení...');
-  }
-
-  return await getLocalZpevnikPlusIndex();
-};
 
