@@ -187,14 +187,36 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
         setFileName(asset.name);
         setFileSource(source);
 
+        // Pokud je název písně prázdný, automaticky předvyplníme název podle souboru
+        if (!title.trim()) {
+          const autoTitle = asset.name.replace(/\.[^/.]+$/, '');
+          setTitle(fixCzechDiacritics(autoTitle));
+        }
+
+        let extractedText = '';
+
+        // 1. Zkusíme přečíst text přes FileSystem (nativní čtení)
         try {
-          // Použijeme nativní čtečku FileSystem (funkční pro content:// i file:// adresy v mobilu)
-          const textContent = await FileSystem.readAsStringAsync(asset.uri);
-          if (textContent && textContent.trim()) {
-            setLyrics(fixCzechDiacritics(textContent));
+          extractedText = await FileSystem.readAsStringAsync(asset.uri, { encoding: 'utf8' as any });
+        } catch (fsErr) {
+          console.log('FileSystem čtení selhalo, zkouším fetch:', fsErr);
+        }
+
+        // 2. Fallback přes fetch (pokud FileSystem neprošel)
+        if (!extractedText) {
+          try {
+            const resp = await fetch(asset.uri);
+            if (resp.ok) {
+              extractedText = await resp.text();
+            }
+          } catch (fetchErr) {
+            console.log('Fetch čtení selhalo:', fetchErr);
           }
-        } catch (err) {
-          console.log("Nelze přečíst text ze souboru přes FileSystem:", err);
+        }
+
+        // Vepíšeme přečtený text do pole Text písně a akordy
+        if (extractedText) {
+          setLyrics(fixCzechDiacritics(extractedText));
         }
       }
     } catch (e) {
