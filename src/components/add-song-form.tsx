@@ -620,6 +620,26 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
           />
         </SafeAreaView>
       </Modal>
+
+      {/* MODAL PRO GOOGLE DISK A VÝBĚR ÚČTU */}
+      <GoogleDrivePickerModal
+        visible={showDriveModal}
+        onClose={() => setShowDriveModal(false)}
+        onFileSelected={(data) => {
+          setFileUri(data.uri);
+          setFileName(data.name);
+          setFileSource('gdrive');
+
+          if (!title || !title.trim()) {
+            const autoTitle = data.name.replace(/\.[^/.]+$/, '');
+            setTitle(capitalizeFirstLetter(fixCzechDiacritics(autoTitle)));
+          }
+
+          if (data.textContent) {
+            setLyrics(fixCzechDiacritics(data.textContent));
+          }
+        }}
+      />
     </ScrollView>
   );
 }
