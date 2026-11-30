@@ -1149,17 +1149,21 @@ export const addSongPlus = async (song: Omit<Song, 'id'>): Promise<string> => {
   let finalFileUri = song.fileUri || null;
   let finalFileName = song.fileName || getSongStorageFilename(formattedTitle, song.fileName);
 
-  if (song.lyrics && song.lyrics.trim().length > 0) {
+  const contentToUpload = song.fileUri ? song.fileUri : (song.lyrics || '');
+  const isUri = !!song.fileUri;
+
+  if (contentToUpload) {
     try {
       const storageResult = await uploadSongPlusTextToStorage(
         formattedTitle,
-        song.lyrics,
-        song.fileName
+        contentToUpload,
+        song.fileName,
+        isUri
       );
       finalFileUri = storageResult.storageUrl;
       finalFileName = storageResult.storageFilename;
     } catch (err) {
-      console.log("Nepodařilo se nahrát text Zpěvníku+ do Storage, ukládám do Firestore:", err);
+      console.log("Nepodařilo se nahrát text/soubor Zpěvníku+ do Storage, ukládám do Firestore:", err);
     }
   }
 
@@ -1186,24 +1190,27 @@ export const updateSongPlus = async (songId: string, updates: Partial<Song>): Pr
 
   const cleanUpdates = sanitizeFirestoreData({ ...updates });
 
-  if (updates.lyrics !== undefined || updates.title !== undefined) {
+  if (updates.lyrics !== undefined || updates.fileUri !== undefined || updates.title !== undefined) {
     try {
       const docRef = doc(db, 'Zpevnik_plus_kapela', songId);
       const docSnap = await getDoc(docRef);
       const existingSong = docSnap.exists() ? (docSnap.data() as Song) : null;
 
       const titleToUse = updates.title || existingSong?.title || 'pisen';
-      const lyricsToUse = updates.lyrics !== undefined ? updates.lyrics : (existingSong?.lyrics || '');
+      const contentToUse = updates.fileUri ? updates.fileUri : (updates.lyrics !== undefined ? updates.lyrics : (existingSong?.fileUri || existingSong?.lyrics || ''));
+      const isUri = !!(updates.fileUri || existingSong?.fileUri);
       const fileNameToUse = updates.fileName || existingSong?.fileName;
 
-      const storageResult = await uploadSongPlusTextToStorage(
-        titleToUse,
-        lyricsToUse,
-        fileNameToUse
-      );
-
-      cleanUpdates.fileUri = storageResult.storageUrl;
-      cleanUpdates.fileName = storageResult.storageFilename;
+      if (contentToUse) {
+        const storageResult = await uploadSongPlusTextToStorage(
+          titleToUse,
+          contentToUse,
+          fileNameToUse,
+          isUri
+        );
+        cleanUpdates.fileUri = storageResult.storageUrl;
+        cleanUpdates.fileName = storageResult.storageFilename;
+      }
     } catch (err) {
       console.log("Chyba při aktualizaci textu Zpěvníku+ na Storage:", err);
     }
@@ -1405,15 +1412,22 @@ export const uploadSongTextToStorage = async (
 
 export const uploadSongPlusTextToStorage = async (
   songTitle: string,
-  lyrics: string,
-  fileName?: string
+  lyricsOrUri: string,
+  fileName?: string,
+  isUri: boolean = false
 ): Promise<{ storageUrl: string; storageFilename: string }> => {
   const storageFilename = getSongStorageFilename(songTitle, fileName);
   const path = `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`;
   const storageRef = ref(storage, path);
 
-  const cleanLyrics = fixCzechDiacritics(lyrics || '');
-  const blob = new Blob([cleanLyrics], { type: 'text/plain;charset=utf-8' });
+  let blob: Blob;
+  if (isUri && (lyricsOrUri.startsWith('file://') || lyricsOrUri.startsWith('content://') || lyricsOrUri.startsWith('http'))) {
+    const resp = await fetch(lyricsOrUri);
+    blob = await resp.blob();
+  } else {
+    const cleanLyrics = fixCzechDiacritics(lyricsOrUri || '');
+    blob = new Blob([cleanLyrics], { type: 'text/plain;charset=utf-8' });
+  }
 
   await uploadBytes(storageRef, blob);
   const downloadUrl = await getDownloadURL(storageRef);
