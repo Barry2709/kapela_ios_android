@@ -1,6 +1,7 @@
 import 'expo-blob';
 import { collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot, getDocFromCache, getDocsFromCache, query, orderBy, arrayUnion } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, listAll, deleteObject } from 'firebase/storage';
+import * as FileSystem from 'expo-file-system/legacy';
 import { db, storage } from '@/config/firebase';
 import { Band, BandMember, Rehearsal, Concert, Inquiry, Song, Absence, LiveSessionPayload, Transaction, Vehicle, Ride, Fan, PhotoAlbum, AlbumPhoto } from '@/types';
 import { fixCzechDiacritics, capitalizeFirstLetter } from '@/utils/diacritics';
@@ -1421,9 +1422,16 @@ export const uploadSongPlusTextToStorage = async (
   const storageRef = ref(storage, path);
 
   let blob: Blob;
-  if (isUri && (lyricsOrUri.startsWith('file://') || lyricsOrUri.startsWith('content://') || lyricsOrUri.startsWith('http'))) {
-    const resp = await fetch(lyricsOrUri);
-    blob = await resp.blob();
+  if (isUri && (lyricsOrUri.startsWith('file://') || lyricsOrUri.startsWith('content://'))) {
+    try {
+      // Přečteme text souboru nativně přes FileSystem (vyhne se chybě fetch u content:// URIs)
+      const fileText = await FileSystem.readAsStringAsync(lyricsOrUri);
+      blob = new Blob([fixCzechDiacritics(fileText)], { type: 'text/plain;charset=utf-8' });
+    } catch (readErr) {
+      console.log('FileSystem čtení selhalo při vytváření blobu, zkouším fetch:', readErr);
+      const resp = await fetch(lyricsOrUri);
+      blob = await resp.blob();
+    }
   } else {
     const cleanLyrics = fixCzechDiacritics(lyricsOrUri || '');
     blob = new Blob([cleanLyrics], { type: 'text/plain;charset=utf-8' });
