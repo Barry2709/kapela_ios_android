@@ -1130,35 +1130,28 @@ export const getSongs = async (bandId: string): Promise<Song[]> => {
 };
 
 // --- REPERTOÁR PLUS (SONGS PLUS) ---
-export const getSongsPlus = async (bandId: string, onProgress?: (msg: string) => void): Promise<Song[]> => {
-  if (!bandId) return [];
+export const getSongsPlus = async (): Promise<Song[]> => {
   try {
-    const colRef = collection(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela');
+    const colRef = collection(db, 'Zpevnik_plus_kapela');
     const snapshot = await getDocs(colRef);
     return snapshot.docs.map(docSnap => ({
       id: docSnap.id,
       ...docSnap.data(),
     } as Song));
   } catch (e) {
-    console.error("Nepodařilo se načíst písně ze Zpevnik_plus_kapela:", e);
+    console.error("Nepodařilo se načíst globální Zpěvník+:", e);
     return [];
   }
 };
 
-export const addSongPlus = async (bandId: string, song: Omit<Song, 'id'>): Promise<string> => {
-  if (!bandId) {
-    throw new Error("Chybí ID kapely.");
-  }
-
+export const addSongPlus = async (song: Omit<Song, 'id'>): Promise<string> => {
   const formattedTitle = capitalizeFirstLetter(song.title || '');
   let finalFileUri = song.fileUri || null;
   let finalFileName = song.fileName || getSongStorageFilename(formattedTitle, song.fileName);
 
-  // VŽDY nahrajeme UTF-8 text písničky do Firebase Storage cesty kapela_ios_android/<bandId>/Zpevnik_plus_kapela/<filename>.txt
   if (song.lyrics && song.lyrics.trim().length > 0) {
     try {
       const storageResult = await uploadSongPlusTextToStorage(
-        bandId,
         formattedTitle,
         song.lyrics,
         song.fileName
@@ -1170,11 +1163,10 @@ export const addSongPlus = async (bandId: string, song: Omit<Song, 'id'>): Promi
     }
   }
 
-  const colRef = collection(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela');
+  const colRef = collection(db, 'Zpevnik_plus_kapela');
   const songData = sanitizeFirestoreData({
     ...song,
     title: formattedTitle,
-    bandId,
     fileUri: finalFileUri,
     fileName: finalFileName,
     createdAt: Date.now(),
@@ -1185,8 +1177,8 @@ export const addSongPlus = async (bandId: string, song: Omit<Song, 'id'>): Promi
   return docRef.id;
 };
 
-export const updateSongPlus = async (bandId: string, songId: string, updates: Partial<Song>): Promise<void> => {
-  if (!bandId || !songId) return;
+export const updateSongPlus = async (songId: string, updates: Partial<Song>): Promise<void> => {
+  if (!songId) return;
 
   if (updates.title) {
     updates.title = capitalizeFirstLetter(updates.title);
@@ -1194,10 +1186,9 @@ export const updateSongPlus = async (bandId: string, songId: string, updates: Pa
 
   const cleanUpdates = sanitizeFirestoreData({ ...updates });
 
-  // Pokud se upravuje text nebo název písně Zpěvníku+, nahrajeme novou verzi do Firebase Storage!
   if (updates.lyrics !== undefined || updates.title !== undefined) {
     try {
-      const docRef = doc(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela', songId);
+      const docRef = doc(db, 'Zpevnik_plus_kapela', songId);
       const docSnap = await getDoc(docRef);
       const existingSong = docSnap.exists() ? (docSnap.data() as Song) : null;
 
@@ -1206,7 +1197,6 @@ export const updateSongPlus = async (bandId: string, songId: string, updates: Pa
       const fileNameToUse = updates.fileName || existingSong?.fileName;
 
       const storageResult = await uploadSongPlusTextToStorage(
-        bandId,
         titleToUse,
         lyricsToUse,
         fileNameToUse
@@ -1219,19 +1209,18 @@ export const updateSongPlus = async (bandId: string, songId: string, updates: Pa
     }
   }
 
-  const docRef = doc(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela', songId);
+  const docRef = doc(db, 'Zpevnik_plus_kapela', songId);
   await setDoc(docRef, cleanUpdates, { merge: true });
 };
 
-export const deleteSongPlus = async (bandId: string, songId: string): Promise<void> => {
-  if (!bandId || !songId) return;
-  const docRef = doc(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela', songId);
+export const deleteSongPlus = async (songId: string): Promise<void> => {
+  if (!songId) return;
+  const docRef = doc(db, 'Zpevnik_plus_kapela', songId);
   await deleteDoc(docRef);
 };
 
-export const deleteAllSongsPlus = async (bandId: string): Promise<void> => {
-  if (!bandId) return;
-  const colRef = collection(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela');
+export const deleteAllSongsPlus = async (): Promise<void> => {
+  const colRef = collection(db, 'Zpevnik_plus_kapela');
   const snapshot = await getDocs(colRef);
   const deletePromises = snapshot.docs.map(docSnap => deleteDoc(doc(colRef, docSnap.id)));
   await Promise.all(deletePromises);
@@ -1415,15 +1404,12 @@ export const uploadSongTextToStorage = async (
 };
 
 export const uploadSongPlusTextToStorage = async (
-  bandId: string,
   songTitle: string,
   lyrics: string,
   fileName?: string
 ): Promise<{ storageUrl: string; storageFilename: string }> => {
-  if (!bandId) throw new Error("Chybí ID kapely.");
-
   const storageFilename = getSongStorageFilename(songTitle, fileName);
-  const path = `${BANDS_COLLECTION}/${bandId}/Zpevnik_plus_kapela/${storageFilename}`;
+  const path = `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`;
   const storageRef = ref(storage, path);
 
   const cleanLyrics = fixCzechDiacritics(lyrics || '');
@@ -1461,10 +1447,13 @@ export const fetchSongTextFromStorage = async (
       }
     }
 
-    if (bandId && song.title) {
+    if (song.title) {
       const storageFilename = getSongStorageFilename(song.title, song.fileName);
-      const path = `${BANDS_COLLECTION}/${bandId}/songs/${storageFilename}`;
-      const storageRef = ref(storage, path);
+      const pathPlus = `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`;
+      const pathBand = bandId ? `${BANDS_COLLECTION}/${bandId}/songs/${storageFilename}` : pathPlus;
+
+      // Zkustit nejprve globální složku Zpevnik_plus_kapela
+      const storageRef = ref(storage, pathPlus);
       try {
         const downloadUrl = await getDownloadURL(storageRef);
         if (downloadUrl) {
@@ -1476,8 +1465,22 @@ export const fetchSongTextFromStorage = async (
             }
           }
         }
+      } catch (plusErr) {}
+
+      // Zkustit složku konkrétní kapely
+      const bandStorageRef = ref(storage, pathBand);
+      try {
+        const downloadUrl = await getDownloadURL(bandStorageRef);
+        if (downloadUrl) {
+          const resp = await fetch(downloadUrl);
+          if (resp.ok) {
+            const text = await resp.text();
+            if (text && text.trim().length > 0) {
+              return { text: fixCzechDiacritics(text), isOffline: false };
+            }
+          }
+        }
       } catch (storageErr: any) {
-        // Pokud soubor ve Storage neexistuje, nejde o chybu offline, ale píseň má text pouze v databázi Firestore
         if (storageErr?.code === 'storage/object-not-found' || storageErr?.message?.includes('object-not-found')) {
           return { text: fixCzechDiacritics(song.lyrics || ''), isOffline: false };
         }

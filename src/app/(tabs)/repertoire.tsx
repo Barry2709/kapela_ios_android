@@ -138,7 +138,7 @@ export default function RepertoireScreen() {
   const loadSongsPlus = async () => {
     if (!activeBand) return;
     try {
-      const data = await getSongsPlus(activeBand.id);
+      const data = await getSongsPlus();
       const cleanedData = data.map(song => ({
         ...song,
         title: capitalizeFirstLetter(fixCzechDiacritics(song.title || ''))
@@ -158,7 +158,7 @@ export default function RepertoireScreen() {
     if (repertoireTab === 'zpevnik_plus') {
       setSongsPlus(prev => prev.map(s => s.id === song.id ? { ...s, isLive: newLive } : s));
       try {
-        await updateSongPlus(activeBand.id, song.id, { isLive: newLive });
+        await updateSongPlus(song.id, { isLive: newLive });
       } catch (e) {
         console.error("Chyba při rychlé úpravě stavu Hrajeme ve Zpěvníku+:", e);
       }
@@ -180,7 +180,7 @@ export default function RepertoireScreen() {
     if (repertoireTab === 'zpevnik_plus') {
       setSongsPlus(prev => prev.map(s => s.id === song.id ? { ...s, isPreferred: newPref } : s));
       try {
-        await updateSongPlus(activeBand.id, song.id, { isPreferred: newPref });
+        await updateSongPlus(song.id, { isPreferred: newPref });
       } catch (e) {
         console.error("Chyba při rychlé úpravě preferencí ve Zpěvníku+:", e);
       }
@@ -218,7 +218,7 @@ export default function RepertoireScreen() {
     if (repertoireTab === 'zpevnik_plus') {
       setSongsPlus(prev => prev.map(s => s.id === song.id ? { ...s, singers: newSingers } : s));
       try {
-        await updateSongPlus(activeBand.id, song.id, { singers: newSingers });
+        await updateSongPlus(song.id, { singers: newSingers });
       } catch (e) {
         console.error("Chyba při rychlé úpravě zpěváků ve Zpěvníku+:", e);
       }
@@ -380,7 +380,7 @@ export default function RepertoireScreen() {
 
           let newSongId: string;
           if (repertoireTab === 'zpevnik_plus') {
-            newSongId = await addSongPlus(activeBand.id, newSongData);
+            newSongId = await addSongPlus(newSongData);
             if (item.lyrics) {
               /* removed */
                 /* removed */
@@ -429,13 +429,13 @@ export default function RepertoireScreen() {
     try {
       if (editingSong) {
         if (repertoireTab === 'zpevnik_plus') {
-          await updateSongPlus(activeBand.id, editingSong.id, songData);
+          await updateSongPlus(editingSong.id, songData);
         } else {
           await updateSong(activeBand.id, editingSong.id, songData);
         }
       } else {
         if (repertoireTab === 'zpevnik_plus') {
-          await addSongPlus(activeBand.id, {
+          await addSongPlus({
             ...songData,
             bandId: activeBand.id,
           });
@@ -467,7 +467,7 @@ export default function RepertoireScreen() {
         onPress: async () => {
           if (!activeBand) return;
           if (repertoireTab === 'zpevnik_plus') {
-            await deleteSongPlus(activeBand.id, songId);
+            await deleteSongPlus(songId);
             loadSongsPlus();
           } else {
             await deleteSong(activeBand.id, songId);
@@ -493,7 +493,7 @@ export default function RepertoireScreen() {
         onPress: async () => {
           if (!activeBand) return;
           if (isPlus) {
-            await deleteAllSongsPlus(activeBand.id);
+            await deleteAllSongsPlus();
             loadSongsPlus();
           } else {
             await deleteAllSongs(activeBand.id);
