@@ -1145,19 +1145,82 @@ export const getSongsPlus = async (bandId: string, onProgress?: (msg: string) =>
   }
 };
 
-export const addSongPlus = async (bandId: string, songData: Omit<Song, 'id'>): Promise<string> => {
-  if (!bandId) throw new Error("Chybí ID kapely.");
+export const addSongPlus = async (bandId: string, song: Omit<Song, 'id'>): Promise<string> => {
+  if (!bandId) {
+    throw new Error("Chybí ID kapely.");
+  }
+
+  const formattedTitle = capitalizeFirstLetter(song.title || '');
+  let finalFileUri = song.fileUri || null;
+  let finalFileName = song.fileName || getSongStorageFilename(formattedTitle, song.fileName);
+
+  // VŽDY nahrajeme UTF-8 text písničky do Firebase Storage cesty kapela_ios_android/<bandId>/Zpevnik_plus_kapela/<filename>.txt
+  if (song.lyrics && song.lyrics.trim().length > 0) {
+    try {
+      const storageResult = await uploadSongPlusTextToStorage(
+        bandId,
+        formattedTitle,
+        song.lyrics,
+        song.fileName
+      );
+      finalFileUri = storageResult.storageUrl;
+      finalFileName = storageResult.storageFilename;
+    } catch (err) {
+      console.log("Nepodařilo se nahrát text Zpěvníku+ do Storage, ukládám do Firestore:", err);
+    }
+  }
+
   const colRef = collection(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela');
-  const docRef = await addDoc(colRef, sanitizeFirestoreData({ ...songData, createdAt: Date.now() }));
+  const songData = sanitizeFirestoreData({
+    ...song,
+    title: formattedTitle,
+    bandId,
+    fileUri: finalFileUri,
+    fileName: finalFileName,
+    createdAt: Date.now(),
+  });
+
+  const docRef = await addDoc(colRef, songData);
   await setDoc(docRef, { id: docRef.id }, { merge: true });
   return docRef.id;
 };
 
 export const updateSongPlus = async (bandId: string, songId: string, updates: Partial<Song>): Promise<void> => {
   if (!bandId || !songId) return;
+
+  if (updates.title) {
+    updates.title = capitalizeFirstLetter(updates.title);
+  }
+
+  const cleanUpdates = sanitizeFirestoreData({ ...updates });
+
+  // Pokud se upravuje text nebo název písně Zpěvníku+, nahrajeme novou verzi do Firebase Storage!
+  if (updates.lyrics !== undefined || updates.title !== undefined) {
+    try {
+      const docRef = doc(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela', songId);
+      const docSnap = await getDoc(docRef);
+      const existingSong = docSnap.exists() ? (docSnap.data() as Song) : null;
+
+      const titleToUse = updates.title || existingSong?.title || 'pisen';
+      const lyricsToUse = updates.lyrics !== undefined ? updates.lyrics : (existingSong?.lyrics || '');
+      const fileNameToUse = updates.fileName || existingSong?.fileName;
+
+      const storageResult = await uploadSongPlusTextToStorage(
+        bandId,
+        titleToUse,
+        lyricsToUse,
+        fileNameToUse
+      );
+
+      cleanUpdates.fileUri = storageResult.storageUrl;
+      cleanUpdates.fileName = storageResult.storageFilename;
+    } catch (err) {
+      console.log("Chyba při aktualizaci textu Zpěvníku+ na Storage:", err);
+    }
+  }
+
   const docRef = doc(db, BANDS_COLLECTION, bandId, 'Zpevnik_plus_kapela', songId);
-  const safeUpdates = sanitizeFirestoreData({ ...updates, updatedAt: Date.now() });
-  await setDoc(docRef, safeUpdates, { merge: true });
+  await setDoc(docRef, cleanUpdates, { merge: true });
 };
 
 export const deleteSongPlus = async (bandId: string, songId: string): Promise<void> => {
