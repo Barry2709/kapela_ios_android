@@ -187,10 +187,10 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
         setFileName(asset.name);
         setFileSource(source);
 
-        // Pokud je název písně prázdný, automaticky předvyplníme název podle souboru
-        if (!title.trim()) {
+        // Automatické předvyplnění názvu, pokud byl prázdný
+        if (!title || !title.trim()) {
           const autoTitle = asset.name.replace(/\.[^/.]+$/, '');
-          setTitle(fixCzechDiacritics(autoTitle));
+          setTitle(capitalizeFirstLetter(fixCzechDiacritics(autoTitle)));
         }
 
         let extractedText = '';
@@ -202,7 +202,7 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
           console.log('FileSystem čtení selhalo, zkouším fetch:', fsErr);
         }
 
-        // 2. Fallback přes fetch (pokud FileSystem neprošel)
+        // 2. Fallback přes fetch
         if (!extractedText) {
           try {
             const resp = await fetch(asset.uri);
@@ -214,7 +214,7 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
           }
         }
 
-        // Vepíšeme přečtený text do pole Text písně a akordy
+        // Okamžitě vepíšeme text písničky a akordy do okna
         if (extractedText) {
           setLyrics(fixCzechDiacritics(extractedText));
         }

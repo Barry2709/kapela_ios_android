@@ -1543,13 +1543,16 @@ export const addSong = async (bandId: string, song: Omit<Song, 'id'>): Promise<s
   let finalFileUri = song.fileUri || null;
   let finalFileName = song.fileName || getSongStorageFilename(formattedTitle, song.fileName);
 
-  // VŽDY nahrajeme UTF-8 text písničky do Firebase Storage cesty kapela_ios_android/<bandId>/songs/<filename>.txt
-  if (song.lyrics && song.lyrics.trim().length > 0) {
+  // Zabezpečíme nahrání na Storage, i když uživatel soubor přiložil nebo napsal text
+  const textOrUriToUpload = song.lyrics && song.lyrics.trim().length > 0 ? song.lyrics : song.fileUri;
+  const isUri = !song.lyrics && !!song.fileUri;
+
+  if (textOrUriToUpload) {
     try {
       const storageResult = await uploadSongTextToStorage(
         bandId,
         formattedTitle,
-        song.lyrics,
+        textOrUriToUpload,
         song.fileName
       );
       finalFileUri = storageResult.storageUrl;
