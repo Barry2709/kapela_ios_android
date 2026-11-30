@@ -609,7 +609,57 @@ export default function RepertoireScreen() {
                     </Pressable>
                   )}
 
-                  {/* Tlačítko Přidat novou píseň */}
+                  {/* ZELENÉ TLAČÍTKO PLUS PRO HROMADNÝ UPLOAD DO ZPEVNIK PLUS */}
+                  {activeRoleView !== 'fan' && repertoireTab === 'zpevnik_plus' && (
+                    <Pressable
+                      style={[styles.circleAddBtn, { backgroundColor: '#4caf50', paddingHorizontal: 12, width: 'auto', marginRight: 8 }]}
+                      onPress={async () => {
+                        try {
+                          const result = await DocumentPicker.getDocumentAsync({
+                            type: '*/*',
+                            copyToCacheDirectory: true,
+                            multiple: true,
+                          });
+
+                          if (!result.canceled && result.assets && result.assets.length > 0) {
+                            setIsLoadingSongs(true);
+                            setInitialSyncMessage('Nahrávám soubory na Storage...');
+
+                            for (const asset of result.assets) {
+                              const autoTitle = asset.name.replace(/\.[^/.]+$/, '');
+                              const safeName = asset.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+                              try {
+                                const textContent = await FileSystem.readAsStringAsync(asset.uri);
+                                await uploadSongPlusFileToStorage(safeName, textContent, false);
+
+                                await addSongPlus({
+                                  bandId: activeBand?.id || 'global_zpevnik_plus',
+                                  title: capitalizeFirstLetter(fixCzechDiacritics(autoTitle)),
+                                  artist: '',
+                                  lyrics: '',
+                                  fileUri: '',
+                                  fileName: safeName,
+                                  fileSource: 'local',
+                                  isLive: true,
+                                });
+                              } catch(err) {
+                                console.log('Chyba u uploadu:', err);
+                              }
+                            }
+                            loadSongsPlus();
+                          }
+                        } catch (e) {
+                          console.error("Vybirani zruseno:", e);
+                        }
+                      }}
+                    >
+                      <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} tintColor="#fff" />
+                      <ThemedText type="smallBold" style={{ color: '#fff', marginLeft: 6 }}>Plus</ThemedText>
+                    </Pressable>
+                  )}
+
+                  {/* PŮVODNÍ TLAČÍTKO + PRO JEDNOTLIVÉ PŘIDÁNÍ */}
                   {activeRoleView !== 'fan' && (
                     <Pressable
                       style={[styles.circleAddBtn, { backgroundColor: theme.text }]}
