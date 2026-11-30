@@ -13,7 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/useAppStore';
 import { Song, BandMember, LiveSessionPayload } from '@/types';
 import { liveSyncService } from '@/services/liveSyncService';
-import { getSongs, addSong, updateSong, deleteSong, deleteAllSongs, getBandMembers, subscribeToSongs, getSongsPlus, addSongPlus, updateSongPlus, deleteSongPlus, deleteAllSongsPlus } from '@/services/firebaseService';
+import { uploadSongPlusFileToStorage, getSongs, addSong, updateSong, deleteSong, deleteAllSongs, getBandMembers, subscribeToSongs, getSongsPlus, addSongPlus, updateSongPlus, deleteSongPlus, deleteAllSongsPlus } from '@/services/firebaseService';
 import { AddSongForm } from '@/components/add-song-form';
 import { SongLyricsViewer } from '@/components/song-lyrics-viewer';
 import { AudioRecorder } from '@/components/audio-recorder';

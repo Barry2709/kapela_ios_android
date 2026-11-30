@@ -174,6 +174,7 @@ export interface Absence {
 }
 
 export interface Song {
+  storagePath?: string;
   id: string;
   bandId: string;
   title: string;

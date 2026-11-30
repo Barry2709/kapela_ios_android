@@ -1911,3 +1911,37 @@ export const saveUserLanguageToFirebase = async (
 
 
 
+
+
+// --- NAHRÁVÁNÍ SOUBORU PÍSNĚ NA FIREBASE STORAGE (kapela_ios_android/Zpevnik_plus_kapela) ---
+export const uploadSongPlusFileToStorage = async (
+  fileName: string,
+  contentOrUri: string,
+  isUri: boolean = false
+): Promise<{ downloadUrl: string; storagePath: string }> => {
+  try {
+    const cleanFileName = fileName.endsWith('.chordpro') || fileName.endsWith('.txt') || fileName.endsWith('.pro')
+      ? fileName
+      : `${fileName}.chordpro`;
+
+    const storagePath = `kapela_ios_android/Zpevnik_plus_kapela/${cleanFileName}`;
+    const storageRef = ref(storage, storagePath);
+
+    let blob: Blob;
+    if (isUri && (contentOrUri.startsWith('file://') || contentOrUri.startsWith('content://'))) {
+      const resp = await fetch(contentOrUri);
+      blob = await resp.blob();
+    } else {
+      blob = new Blob([contentOrUri], { type: 'text/plain;charset=utf-8' });
+    }
+
+    await uploadBytes(storageRef, blob);
+    const downloadUrl = await getDownloadURL(storageRef);
+
+    return { downloadUrl, storagePath };
+  } catch (e) {
+    console.error('Chyba při nahrávání souboru na Firebase Storage:', e);
+    throw e;
+  }
+};
+
