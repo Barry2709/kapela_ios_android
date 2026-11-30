@@ -210,9 +210,13 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
           }
         }
 
-        if (extractedText && extractedText.trim().length > 0) {
-          setLyrics(fixCzechDiacritics(extractedText));
-        }
+        setTimeout(() => {
+          if (extractedText && extractedText.trim().length > 0) {
+            setLyrics(fixCzechDiacritics(extractedText));
+          } else {
+            Alert.alert('Upozornění', 'Z tohoto souboru se nepodařilo přečíst žádný text. Zkuste jiný formát (.txt / .chordpro).');
+          }
+        }, 100);
       }
     } catch (e) {
       console.error("Nepodařilo se vybrat soubor:", e);
@@ -630,14 +634,18 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
           setFileName(data.name);
           setFileSource('gdrive');
 
-          if (!title || !title.trim()) {
-            const autoTitle = data.name.replace(/\.[^/.]+$/, '');
-            setTitle(capitalizeFirstLetter(fixCzechDiacritics(autoTitle)));
-          }
+          setTimeout(() => {
+            if (!title || !title.trim()) {
+              const autoTitle = data.name.replace(/\.[^/.]+$/, '');
+              setTitle(capitalizeFirstLetter(fixCzechDiacritics(autoTitle)));
+            }
 
-          if (data.textContent) {
-            setLyrics(fixCzechDiacritics(data.textContent));
-          }
+            if (data.textContent && data.textContent.trim().length > 0) {
+              setLyrics(fixCzechDiacritics(data.textContent));
+            } else {
+               Alert.alert('Upozornění', 'Z tohoto souboru se nepodařilo přečíst žádný text. Zkuste jiný formát (.txt / .chordpro).');
+            }
+          }, 300);
         }}
       />
     </ScrollView>
