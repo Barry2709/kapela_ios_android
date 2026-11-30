@@ -1,6 +1,6 @@
 import 'expo-blob';
 import { collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot, getDocFromCache, getDocsFromCache, query, orderBy, arrayUnion } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, listAll, deleteObject } from 'firebase/storage';
+import { ref, uploadBytes, uploadString, getDownloadURL, listAll, deleteObject } from 'firebase/storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import { db, storage } from '@/config/firebase';
 import { Band, BandMember, Rehearsal, Concert, Inquiry, Song, Absence, LiveSessionPayload, Transaction, Vehicle, Ride, Fan, PhotoAlbum, AlbumPhoto } from '@/types';
@@ -1400,9 +1400,7 @@ export const uploadSongTextToStorage = async (
   const storageRef = ref(storage, path);
 
   const cleanLyrics = fixCzechDiacritics(lyrics || '');
-  const blob = new Blob([cleanLyrics], { type: 'text/plain;charset=utf-8' });
-
-  await uploadBytes(storageRef, blob);
+  await uploadString(storageRef, cleanLyrics, 'raw', { contentType: 'text/plain;charset=utf-8' });
   const downloadUrl = await getDownloadURL(storageRef);
 
   return {
@@ -1421,23 +1419,23 @@ export const uploadSongPlusTextToStorage = async (
   const path = `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`;
   const storageRef = ref(storage, path);
 
-  let blob: Blob;
+  let textToUpload = '';
   if (isUri && (lyricsOrUri.startsWith('file://') || lyricsOrUri.startsWith('content://'))) {
     try {
-      // Přečteme text souboru nativně přes FileSystem (vyhne se chybě fetch u content:// URIs)
-      const fileText = await FileSystem.readAsStringAsync(lyricsOrUri);
-      blob = new Blob([fixCzechDiacritics(fileText)], { type: 'text/plain;charset=utf-8' });
+      textToUpload = await FileSystem.readAsStringAsync(lyricsOrUri);
     } catch (readErr) {
-      console.log('FileSystem čtení selhalo při vytváření blobu, zkouším fetch:', readErr);
-      const resp = await fetch(lyricsOrUri);
-      blob = await resp.blob();
+      console.log('FileSystem čtení selhalo:', readErr);
+      try {
+        const resp = await fetch(lyricsOrUri);
+        textToUpload = await resp.text();
+      } catch (fetchErr) {}
     }
   } else {
-    const cleanLyrics = fixCzechDiacritics(lyricsOrUri || '');
-    blob = new Blob([cleanLyrics], { type: 'text/plain;charset=utf-8' });
+    textToUpload = lyricsOrUri || '';
   }
 
-  await uploadBytes(storageRef, blob);
+  const cleanLyrics = fixCzechDiacritics(textToUpload || '');
+  await uploadString(storageRef, cleanLyrics, 'raw', { contentType: 'text/plain;charset=utf-8' });
   const downloadUrl = await getDownloadURL(storageRef);
 
   return {
