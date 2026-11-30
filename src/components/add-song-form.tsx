@@ -187,35 +187,30 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
         setFileName(asset.name);
         setFileSource(source);
 
-        // Automatické předvyplnění názvu, pokud byl prázdný
         if (!title || !title.trim()) {
           const autoTitle = asset.name.replace(/\.[^/.]+$/, '');
           setTitle(capitalizeFirstLetter(fixCzechDiacritics(autoTitle)));
         }
 
         let extractedText = '';
+        const decodedUri = decodeURIComponent(asset.uri);
 
-        // 1. Zkusíme přečíst text přes FileSystem (nativní čtení)
         try {
-          extractedText = await FileSystem.readAsStringAsync(asset.uri, { encoding: 'utf8' as any });
-        } catch (fsErr) {
-          console.log('FileSystem čtení selhalo, zkouším fetch:', fsErr);
-        }
-
-        // 2. Fallback přes fetch
-        if (!extractedText) {
+          extractedText = await FileSystem.readAsStringAsync(asset.uri);
+        } catch (e1) {
           try {
-            const resp = await fetch(asset.uri);
-            if (resp.ok) {
-              extractedText = await resp.text();
+            extractedText = await FileSystem.readAsStringAsync(decodedUri);
+          } catch (e2) {
+            try {
+              const resp = await fetch(asset.uri);
+              if (resp.ok) extractedText = await resp.text();
+            } catch (e3) {
+              console.log('Chyba při čtení souboru:', e1, e2, e3);
             }
-          } catch (fetchErr) {
-            console.log('Fetch čtení selhalo:', fetchErr);
           }
         }
 
-        // Okamžitě vepíšeme text písničky a akordy do okna
-        if (extractedText) {
+        if (extractedText && extractedText.trim().length > 0) {
           setLyrics(fixCzechDiacritics(extractedText));
         }
       }

@@ -44,23 +44,37 @@ export const fetchGoogleDriveFiles = async (accessToken: string, queryStr?: stri
 export const downloadGoogleDriveFile = async (accessToken: string, fileId: string, fileName: string) => {
   try {
     const cacheDir = (FileSystem as any).cacheDirectory || (FileSystem as any).Paths?.cache || '';
-    const localUri = `${cacheDir}${Date.now()}_${fileName}`;
+    const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const localUri = `${cacheDir}${Date.now()}_${safeName}`;
     const downloadUrl = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
 
-    // 1. Stáhnout soubor z Google Disku nativně přes FileSystem.downloadAsync
+    let textContent = '';
+
+    // 1. Primárně přečíst surový text přímo přes HTTP
+    try {
+      const response = await fetch(downloadUrl, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (response.ok) {
+        const rawText = await response.text();
+        textContent = fixCzechDiacritics(rawText);
+      }
+    } catch (fetchErr) {
+      console.log('Fetch z Google Disku selhal:', fetchErr);
+    }
+
+    // 2. Uložit soubor do paměti zařízení
     const res = await FileSystem.downloadAsync(downloadUrl, localUri, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
 
-    // 2. Přečíst text ze stáhnutého lokálního souboru přes FileSystem
-    let textContent = '';
-    try {
-      const readContent = await FileSystem.readAsStringAsync(res.uri);
-      if (readContent && readContent.trim()) {
+    if (!textContent) {
+      try {
+        const readContent = await FileSystem.readAsStringAsync(res.uri);
         textContent = fixCzechDiacritics(readContent);
+      } catch (readErr) {
+        console.log('FileSystem čtení ze staženého souboru selhalo:', readErr);
       }
-    } catch (readErr) {
-      console.log('Nelze přečíst text ze stáhnutého souboru:', readErr);
     }
 
     return {
