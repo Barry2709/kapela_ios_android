@@ -1,6 +1,6 @@
 import 'expo-blob';
 import { collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot, getDocFromCache, getDocsFromCache, query, orderBy, arrayUnion } from 'firebase/firestore';
-import { ref, uploadBytes, uploadString, getDownloadURL, listAll, deleteObject } from 'firebase/storage';
+import { ref, uploadBytes, uploadString, getDownloadURL, listAll, deleteObject, list } from 'firebase/storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import { db, storage } from '@/config/firebase';
 import { Band, BandMember, Rehearsal, Concert, Inquiry, Song, Absence, LiveSessionPayload, Transaction, Vehicle, Ride, Fan, PhotoAlbum, AlbumPhoto } from '@/types';
@@ -1498,6 +1498,7 @@ export const fetchSongTextFromStorage = async (
     if (song.title) {
       const storageFilename = getSongStorageFilename(song.title, song.fileName);
       const pathPlus = `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`;
+      const pathLegacyPlus = `Zpevnik_plus/${storageFilename}`;
       const pathBand = bandId ? `${BANDS_COLLECTION}/${bandId}/songs/${storageFilename}` : pathPlus;
 
       // Zkustit nejprve globální složku Zpevnik_plus_kapela
@@ -1514,6 +1515,21 @@ export const fetchSongTextFromStorage = async (
           }
         }
       } catch (plusErr) {}
+
+      // Zkusit starou legacy složku s 5000 soubory (Zpevnik_plus)
+      try {
+        const legacyRef = ref(storage, pathLegacyPlus);
+        const downloadUrl = await getDownloadURL(legacyRef);
+        if (downloadUrl) {
+          const resp = await fetch(downloadUrl);
+          if (resp.ok) {
+            const text = await resp.text();
+            if (text && text.trim().length > 0) {
+              return { text: fixCzechDiacritics(text), isOffline: false };
+            }
+          }
+        }
+      } catch (legacyErr) {}
 
       // Zkustit složku konkrétní kapely
       const bandStorageRef = ref(storage, pathBand);
@@ -2059,6 +2075,81 @@ export const uploadSongPlusFileToStorage = async (
   } catch (e) {
     console.error('Chyba při nahrávání souboru na Firebase Storage:', e);
     throw e;
+  }
+};
+
+
+
+// --- CLOUD-TO-CLOUD SYNC (PŘENOS TISÍCŮ SOUBORŮ DO DATABÁZE BEZ STANOVÁNÍ DO MOBILU) ---
+export const syncStorageToFirestoreBatch = async (
+  onProgress?: (msg: string) => void
+): Promise<void> => {
+  try {
+    if (onProgress) onProgress('Hledám soubory ve Storage (Zpevnik_plus)...');
+
+    // Nejprve získáme seznam už uložených písní ve Firestore, abychom nevytvářeli duplikáty
+    const colRef = collection(db, 'Zpevnik_plus_kapela');
+    const existingSnap = await getDocs(colRef);
+    const existingFileNames = new Set(existingSnap.docs.map(d => (d.data() as Song).fileName));
+
+    let folderRef = ref(storage, 'Zpevnik_plus');
+    let pageToken: string | undefined = undefined;
+    let totalProcessed = 0;
+    let totalAdded = 0;
+
+    // Musíme importovat writeBatch
+    const { writeBatch } = require('firebase/firestore');
+
+    do {
+      // Firebase Storage API list s limitovanými výsledky
+      const res: any = await list(folderRef, { maxResults: 100, pageToken });
+      pageToken = res.nextPageToken;
+
+      if (res.items && res.items.length > 0) {
+        const batch = writeBatch(db);
+        let batchCount = 0;
+
+        for (const itemRef of res.items) {
+          totalProcessed++;
+          const rawName = itemRef.name;
+
+          if (existingFileNames.has(rawName)) continue;
+          if (rawName.startsWith('.')) continue; // skryté soubory ignorujeme
+
+          let title = rawName.replace(/\.(chordpro|pro|txt|chopro)$/i, '');
+          title = capitalizeFirstLetter(fixCzechDiacritics(title));
+
+          const docRef = doc(colRef);
+          batch.set(docRef, {
+            id: docRef.id,
+            bandId: 'global_zpevnik_plus',
+            title,
+            artist: '',
+            lyrics: '', // Přečte se dynamicky po otevření, abychom ušetřili místo
+            fileName: rawName,
+            fileUri: '',
+            fileSource: 'gdrive',
+            isLive: true,
+            createdAt: Date.now(),
+          });
+
+          existingFileNames.add(rawName);
+          batchCount++;
+          totalAdded++;
+        }
+
+        if (batchCount > 0) {
+          await batch.commit();
+        }
+
+        if (onProgress) onProgress(`Zpracovávám: ${totalProcessed} skladeb... (Přidáno: ${totalAdded})`);
+      }
+    } while (pageToken);
+
+    if (onProgress) onProgress(`Hotovo! Nově přidáno do databáze: ${totalAdded} skladeb.`);
+  } catch (e: any) {
+    console.error('Chyba při cloud synchronizaci:', e);
+    if (onProgress) onProgress(`Chyba: ${e.message}`);
   }
 };
 

@@ -13,7 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/useAppStore';
 import { Song, BandMember, LiveSessionPayload } from '@/types';
 import { liveSyncService } from '@/services/liveSyncService';
-import { getSongs, addSong, updateSong, deleteSong, deleteAllSongs, getBandMembers, subscribeToSongs, uploadSongPlusTextToStorage, getSongsPlus, addSongPlus, updateSongPlus, deleteSongPlus, deleteAllSongsPlus } from '@/services/firebaseService';
+import { syncStorageToFirestoreBatch, getSongs, addSong, updateSong, deleteSong, deleteAllSongs, getBandMembers, subscribeToSongs, uploadSongPlusTextToStorage, getSongsPlus, addSongPlus, updateSongPlus, deleteSongPlus, deleteAllSongsPlus } from '@/services/firebaseService';
 import { AddSongForm } from '@/components/add-song-form';
 import { SongLyricsViewer } from '@/components/song-lyrics-viewer';
 import { AudioRecorder } from '@/components/audio-recorder';
@@ -610,6 +610,37 @@ export default function RepertoireScreen() {
                   )}
 
                   {/* ZELENÉ TLAČÍTKO PLUS PRO HROMADNÝ UPLOAD DO ZPEVNIK PLUS */}
+                  
+                  {/* BLESKOVÝ CLOUD IMPORT 5000+ SOUBORŮ ZE STARÉ SLOŽKY */}
+                  {activeRoleView !== 'fan' && repertoireTab === 'zpevnik_plus' && (
+                    <Pressable
+                      style={[styles.circleAddBtn, { backgroundColor: '#2196f3', paddingHorizontal: 12, width: 'auto', marginRight: 8 }]}
+                      onPress={async () => {
+                        setIsImportingBatch(true);
+                        setInitialSyncMessage('Připojuji se k Firebase Storage...');
+                        try {
+                          await syncStorageToFirestoreBatch((msg: string) => {
+                            setInitialSyncMessage(msg);
+                          });
+
+                          // Po 2 vteřinách modal zavřeme a obnovíme
+                          setTimeout(() => {
+                            setIsImportingBatch(false);
+                            setInitialSyncMessage(null);
+                            loadSongsPlus();
+                          }, 2500);
+                        } catch (e) {
+                          setIsImportingBatch(false);
+                          setInitialSyncMessage(null);
+                          console.error("Sync zrušen:", e);
+                        }
+                      }}
+                    >
+                      <SymbolView name={{ ios: 'bolt.fill', android: 'bolt', web: 'bolt' }} size={16} tintColor="#fff" />
+                      <ThemedText type="smallBold" style={{ color: '#fff', marginLeft: 6 }}>5000+ Sync</ThemedText>
+                    </Pressable>
+                  )}
+
                   {activeRoleView !== 'fan' && repertoireTab === 'zpevnik_plus' && (
                     <Pressable
                       style={[styles.circleAddBtn, { backgroundColor: '#4caf50', paddingHorizontal: 12, width: 'auto', marginRight: 8 }]}
