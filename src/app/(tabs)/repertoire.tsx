@@ -29,7 +29,7 @@ export default function RepertoireScreen() {
   const [songs, setSongs] = useState<Song[]>([]);
   const [isLoadingSongs, setIsLoadingSongs] = useState(false);
   const [isLoadingSingleSong, setIsLoadingSingleSong] = useState(false);
-  const [visibleSongsCount, setVisibleSongsCount] = useState<number>(30);
+  const [visibleSongsCount, setVisibleSongsCount] = useState<number>(15);
   const [initialSyncMessage, setInitialSyncMessage] = useState<string | null>(null);
   const [songsPlus, setSongsPlus] = useState<Song[]>([]);
   const [bandMembers, setBandMembers] = useState<BandMember[]>([]);
@@ -549,7 +549,7 @@ export default function RepertoireScreen() {
 
   // Resetovat viditelný počet při změně hledání nebo záložky
   useEffect(() => {
-    setVisibleSongsCount(30);
+    setVisibleSongsCount(15);
   }, [searchText, filterMode, repertoireTab]);
 
   const displayedSongs = useMemo(() => {
