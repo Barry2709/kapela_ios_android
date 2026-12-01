@@ -13,7 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/useAppStore';
 import { Song, BandMember, LiveSessionPayload } from '@/types';
 import { liveSyncService } from '@/services/liveSyncService';
-import { uploadSongPlusFileToStorage, getSongs, addSong, updateSong, deleteSong, deleteAllSongs, getBandMembers, subscribeToSongs, getSongsPlus, addSongPlus, updateSongPlus, deleteSongPlus, deleteAllSongsPlus } from '@/services/firebaseService';
+import { getSongs, addSong, updateSong, deleteSong, deleteAllSongs, getBandMembers, subscribeToSongs, uploadSongPlusTextToStorage, getSongsPlus, addSongPlus, updateSongPlus, deleteSongPlus, deleteAllSongsPlus } from '@/services/firebaseService';
 import { AddSongForm } from '@/components/add-song-form';
 import { SongLyricsViewer } from '@/components/song-lyrics-viewer';
 import { AudioRecorder } from '@/components/audio-recorder';
@@ -625,32 +625,52 @@ export default function RepertoireScreen() {
                             setIsImportingBatch(true);
                             setImportProgress({ current: 0, total: result.assets.length });
 
-                            let currentIdx = 0;
-                            for (const asset of result.assets) {
-                              currentIdx++;
-                              setImportProgress({ current: currentIdx, total: result.assets.length });
+                            // Definování velikosti dávky (kolik souborů nahrávat paralelně, než si proces oddechne)
+                            const BATCH_SIZE = 15;
+                            const totalFiles = result.assets.length;
 
-                              const autoTitle = asset.name.replace(/\.[^/.]+$/, '');
-                              const safeName = asset.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                            for (let i = 0; i < totalFiles; i += BATCH_SIZE) {
+                              // Vyřízneme aktuální dávku 15 souborů
+                              const chunk = result.assets.slice(i, i + BATCH_SIZE);
 
-                              try {
-                                const textContent = await FileSystem.readAsStringAsync(asset.uri);
-                                await uploadSongPlusFileToStorage(safeName, textContent, false);
+                              // Všechny v dávce zkusíme nahrát paralelně pro maximální rychlost
+                              await Promise.all(
+                                chunk.map(async (asset) => {
+                                  const autoTitle = asset.name.replace(/\.[^/.]+$/, '');
+                                  const safeName = asset.name.replace(/[^a-zA-Z0-9._-]/g, '_');
 
-                                await addSongPlus({
-                                  bandId: activeBand?.id || 'global_zpevnik_plus',
-                                  title: capitalizeFirstLetter(fixCzechDiacritics(autoTitle)),
-                                  artist: '',
-                                  lyrics: '',
-                                  fileUri: '',
-                                  fileName: safeName,
-                                  fileSource: 'local',
-                                  isLive: true,
-                                });
-                              } catch(err) {
-                                console.log('Chyba u uploadu:', err);
-                              }
+                                  try {
+                                    // Přečtení přímo z paměti telefonu a upload přes nativní string na Firebase
+                                    const textContent = await FileSystem.readAsStringAsync(asset.uri);
+
+                                    await uploadSongPlusTextToStorage(
+                                      capitalizeFirstLetter(fixCzechDiacritics(autoTitle)),
+                                      textContent,
+                                      safeName
+                                    );
+
+                                    // Uložení čisté reference do Firestore
+                                    await addSongPlus({
+                                      bandId: activeBand?.id || 'global_zpevnik_plus',
+                                      title: capitalizeFirstLetter(fixCzechDiacritics(autoTitle)),
+                                      artist: '',
+                                      lyrics: '', // Tahá se dynamicky pro šetření DB
+                                      fileUri: '',
+                                      fileName: safeName,
+                                      fileSource: 'local',
+                                      isLive: true,
+                                    });
+                                  } catch(err) {
+                                    console.log(`Chyba u hromadného uploadu souboru ${safeName}:`, err);
+                                    // Tichý pád – nezhroutí se zbytek
+                                  }
+                                })
+                              );
+
+                              // Po úspěšném dokončení dávky posuneme ukazatel pro uživatele
+                              setImportProgress({ current: Math.min(i + BATCH_SIZE, totalFiles), total: totalFiles });
                             }
+
                             setIsImportingBatch(false);
                             loadSongsPlus();
                           }
