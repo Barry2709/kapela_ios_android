@@ -1223,6 +1223,24 @@ export const updateSongPlus = async (songId: string, updates: Partial<Song>): Pr
 
 export const deleteSongPlus = async (songId: string): Promise<void> => {
   if (!songId) return;
+
+  // 1. Zkusit smazat soubor ze Storage, pokud existuje
+  try {
+    const docRef = doc(db, 'Zpevnik_plus_kapela', songId);
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+      const data = docSnap.data() as Song;
+      if (data.fileName) {
+        const storageFilename = getSongStorageFilename(data.title, data.fileName);
+        const storageRef = ref(storage, `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`);
+        await deleteObject(storageRef);
+      }
+    }
+  } catch (err) {
+    console.log("Ignored Storage deletion error on deleteSongPlus:", err);
+  }
+
+  // 2. Smazat dokument z Firestore
   const docRef = doc(db, 'Zpevnik_plus_kapela', songId);
   await deleteDoc(docRef);
 };
@@ -1230,8 +1248,18 @@ export const deleteSongPlus = async (songId: string): Promise<void> => {
 export const deleteAllSongsPlus = async (): Promise<void> => {
   const colRef = collection(db, 'Zpevnik_plus_kapela');
   const snapshot = await getDocs(colRef);
-  const deletePromises = snapshot.docs.map(docSnap => deleteDoc(doc(colRef, docSnap.id)));
-  await Promise.all(deletePromises);
+
+  for (const docSnap of snapshot.docs) {
+    const pData = docSnap.data() as Song;
+    if (pData.fileName) {
+      try {
+        const storageFilename = getSongStorageFilename(pData.title, pData.fileName);
+        const storageRef = ref(storage, `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`);
+        await deleteObject(storageRef);
+      } catch (e) {}
+    }
+    await deleteDoc(docSnap.ref);
+  }
 };
 
 // --- AUDIO ZÁZNAMNÍK (AUDIO RECORDS) ---
