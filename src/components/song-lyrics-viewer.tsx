@@ -930,7 +930,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
   // Formátování řádků textu s akordy s započítáním transpozice i Capo
   const renderFormattedLyrics = (rawText: string) => {
     if (!rawText) return null;
-    const cleanText = fixCzechDiacritics(rawText);
+    const cleanText = fixCzechDiacritics(rawText.replace(/\{[^}]*\}/g, ''));
     const lines = cleanText.split('\n');
 
     return lines.map((line, lIdx) => {
