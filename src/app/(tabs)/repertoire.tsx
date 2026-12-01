@@ -634,35 +634,7 @@ export default function RepertoireScreen() {
 
                   {/* ZELENÉ TLAČÍTKO PLUS PRO HROMADNÝ UPLOAD DO ZPEVNIK PLUS */}
                   
-                  {/* BLESKOVÝ CLOUD IMPORT 5000+ SOUBORŮ ZE STARÉ SLOŽKY */}
-                  {activeRoleView !== 'fan' && repertoireTab === 'zpevnik_plus' && (
-                    <Pressable
-                      style={[styles.circleAddBtn, { backgroundColor: '#2196f3', paddingHorizontal: 12, width: 'auto', marginRight: 8 }]}
-                      onPress={async () => {
-                        setIsImportingBatch(true);
-                        setInitialSyncMessage('Připojuji se k Firebase Storage...');
-                        try {
-                          await syncStorageToFirestoreBatch((msg: string) => {
-                            setInitialSyncMessage(msg);
-                          });
 
-                          // Po 2 vteřinách modal zavřeme a obnovíme
-                          setTimeout(() => {
-                            setIsImportingBatch(false);
-                            setInitialSyncMessage(null);
-                            loadSongsPlus();
-                          }, 2500);
-                        } catch (e) {
-                          setIsImportingBatch(false);
-                          setInitialSyncMessage(null);
-                          console.error("Sync zrušen:", e);
-                        }
-                      }}
-                    >
-                      <SymbolView name={{ ios: 'bolt.fill', android: 'bolt', web: 'bolt' }} size={16} tintColor="#fff" />
-                      <ThemedText type="smallBold" style={{ color: '#fff', marginLeft: 6 }}>5000+ Sync</ThemedText>
-                    </Pressable>
-                  )}
 
                   {activeRoleView !== 'fan' && repertoireTab === 'zpevnik_plus' && (
                     <Pressable

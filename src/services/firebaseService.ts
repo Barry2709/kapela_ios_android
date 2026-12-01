@@ -1444,7 +1444,7 @@ export const uploadSongPlusTextToStorage = async (
   isUri: boolean = false
 ): Promise<{ storageUrl: string; storageFilename: string }> => {
   const storageFilename = getSongStorageFilename(songTitle, fileName);
-  const path = `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`;
+  const path = `Zpevnik_plus/${storageFilename}`;
   const storageRef = ref(storage, path);
 
   let textToUpload = '';
