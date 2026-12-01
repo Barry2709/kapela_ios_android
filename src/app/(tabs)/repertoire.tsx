@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { StyleSheet, View, ScrollView, Pressable, Modal, Alert, Platform, TextInput, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
@@ -28,6 +28,7 @@ export default function RepertoireScreen() {
   const [songs, setSongs] = useState<Song[]>([]);
   const [isLoadingSongs, setIsLoadingSongs] = useState(false);
   const [isLoadingSingleSong, setIsLoadingSingleSong] = useState(false);
+  const [visibleSongsCount, setVisibleSongsCount] = useState<number>(30);
   const [initialSyncMessage, setInitialSyncMessage] = useState<string | null>(null);
   const [songsPlus, setSongsPlus] = useState<Song[]>([]);
   const [bandMembers, setBandMembers] = useState<BandMember[]>([]);
@@ -534,13 +535,25 @@ export default function RepertoireScreen() {
   };
 
   const activeSongList = repertoireTab === 'zpevnik_plus' ? songsPlus : songs;
-  const filteredSongs = processSongsForView(activeSongList);
 
   const liveCount = repertoireTab === 'zpevnik_plus'
     ? activeSongList.filter(s => s.isPreferred === true).length
     : activeSongList.filter(s => s.isLive !== false).length;
 
   const notLiveCount = activeSongList.length - liveCount;
+
+  const filteredSongs = useMemo(() => {
+    return processSongsForView(activeSongList);
+  }, [activeSongList, repertoireTab, filterMode, searchText]);
+
+  // Resetovat viditelný počet při změně hledání nebo záložky
+  useEffect(() => {
+    setVisibleSongsCount(30);
+  }, [searchText, filterMode, repertoireTab]);
+
+  const displayedSongs = useMemo(() => {
+    return filteredSongs.slice(0, visibleSongsCount);
+  }, [filteredSongs, visibleSongsCount]);
 
   const titleMap: Record<string, string> = {
     nase_pisne: t('nav.ourSongs'),
@@ -553,7 +566,17 @@ export default function RepertoireScreen() {
       <SafeAreaView style={styles.safeArea} edges={['left', 'right']}>
         <PageHeader title={titleMap[repertoireTab as string] || t('nav.repertoire')} />
 
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          scrollEventThrottle={32}
+          onScroll={(e) => {
+            const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
+            const isNearBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - 400;
+            if (isNearBottom && displayedSongs.length < filteredSongs.length) {
+              setVisibleSongsCount(prev => Math.min(filteredSongs.length, prev + 40));
+            }
+          }}
+        >
           {/* SEKCE NAŠE PÍSNĚ A ZPĚVNÍK + */}
           {(repertoireTab === 'nase_pisne' || repertoireTab === 'zpevnik_plus') && (
             <View style={styles.sectionContainer}>
@@ -804,7 +827,7 @@ export default function RepertoireScreen() {
 
               {/* Seznam skladeb s Rychlou editací */}
               <View style={styles.list}>
-                {filteredSongs.map((song, index) => (
+                {displayedSongs.map((song: Song, index: number) => (
                   <Pressable key={song.id} onPress={() => openLyricsViewer(index)}>
                     <ThemedView type="backgroundElement" style={styles.songRowCard}>
                       {/* Pro Naše Písně v rychlé editaci: Modrá hvězdička a Žluté srdíčko */}
@@ -976,7 +999,20 @@ export default function RepertoireScreen() {
                   : (t('repertoire.loadingSongs') || 'Načítám písně...')}
               </ThemedText>
             </View>
-          ) : filteredSongs.length === 0 && (
+          ) : null}
+
+                {displayedSongs.length < filteredSongs.length && (
+                  <Pressable
+                    style={{ paddingVertical: 14, alignItems: 'center', backgroundColor: 'rgba(200,200,200,0.12)', borderRadius: 10, marginVertical: 10 }}
+                    onPress={() => setVisibleSongsCount(prev => Math.min(filteredSongs.length, prev + 50))}
+                  >
+                    <ThemedText type="smallBold" style={{ color: '#2196f3' }}>
+                      Zobrazit dalších 50 skladeb (Zobrazeno {displayedSongs.length} z {filteredSongs.length})
+                    </ThemedText>
+                  </Pressable>
+                )}
+
+                {filteredSongs.length === 0 && (!isLoadingSongs) && (
                   <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center', marginTop: 20 }}>
                     {t('repertoire.empty.filter')}
                   </ThemedText>
