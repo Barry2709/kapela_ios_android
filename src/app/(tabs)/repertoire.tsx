@@ -23,7 +23,7 @@ import { useTranslation } from '@/utils/i18n';
 
 export default function RepertoireScreen() {
   const theme = useTheme();
-  const { activeBand, activeRoleView, repertoireTab, currentUser } = useAppStore();
+  const { activeBand, activeRoleView, repertoireTab, currentUser, songsPlusCache, setSongsPlusCache } = useAppStore();
   const { t } = useTranslation();
 
   const [songs, setSongs] = useState<Song[]>([]);

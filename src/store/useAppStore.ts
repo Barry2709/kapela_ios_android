@@ -1,7 +1,9 @@
 import { create } from 'zustand';
-import { Band, UserProfile, Role } from '../types';
+import { Band, UserProfile, Role, Song } from '../types';
 
 interface AppState {
+  songsPlusCache: Song[];
+  setSongsPlusCache: (songs: Song[]) => void;
   // Jazyk aplikace
   language: 'system' | 'cs' | 'sk' | 'en' | 'de' | 'pl' | 'es' | 'fr';
   setLanguage: (lang: 'system' | 'cs' | 'sk' | 'en' | 'de' | 'pl' | 'es' | 'fr') => void;
@@ -40,6 +42,8 @@ interface AppState {
 }
 
 export const useAppStore = create<AppState>((set) => ({
+  songsPlusCache: [],
+  setSongsPlusCache: (songs) => set({ songsPlusCache: songs }),
   language: 'system',
   setLanguage: (lang) => set({ language: lang }),
 
