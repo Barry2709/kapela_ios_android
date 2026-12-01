@@ -648,8 +648,12 @@ export default function RepertoireScreen() {
                               }
                             }
                             loadSongsPlus();
+                            setIsLoadingSongs(false);
+                            setInitialSyncMessage(null);
                           }
                         } catch (e) {
+                          setIsLoadingSongs(false);
+                          setInitialSyncMessage(null);
                           console.error("Vybirani zruseno:", e);
                         }
                       }}
