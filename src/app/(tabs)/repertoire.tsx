@@ -622,10 +622,14 @@ export default function RepertoireScreen() {
                           });
 
                           if (!result.canceled && result.assets && result.assets.length > 0) {
-                            setIsLoadingSongs(true);
-                            setInitialSyncMessage('Nahrávám soubory na Storage...');
+                            setIsImportingBatch(true);
+                            setImportProgress({ current: 0, total: result.assets.length });
 
+                            let currentIdx = 0;
                             for (const asset of result.assets) {
+                              currentIdx++;
+                              setImportProgress({ current: currentIdx, total: result.assets.length });
+
                               const autoTitle = asset.name.replace(/\.[^/.]+$/, '');
                               const safeName = asset.name.replace(/[^a-zA-Z0-9._-]/g, '_');
 
@@ -647,9 +651,8 @@ export default function RepertoireScreen() {
                                 console.log('Chyba u uploadu:', err);
                               }
                             }
+                            setIsImportingBatch(false);
                             loadSongsPlus();
-                            setIsLoadingSongs(false);
-                            setInitialSyncMessage(null);
                           }
                         } catch (e) {
                           setIsLoadingSongs(false);
