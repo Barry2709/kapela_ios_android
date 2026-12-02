@@ -1232,7 +1232,7 @@ export const deleteSongPlus = async (songId: string): Promise<void> => {
       const data = docSnap.data() as Song;
       if (data.fileName) {
         const storageFilename = getSongStorageFilename(data.title, data.fileName);
-        const storageRef = ref(storage, `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`);
+        const storageRef = ref(storage, `Zpevnik_plus/${storageFilename}`);
         await deleteObject(storageRef);
       }
     }
@@ -1254,7 +1254,7 @@ export const deleteAllSongsPlus = async (): Promise<void> => {
     if (pData.fileName) {
       try {
         const storageFilename = getSongStorageFilename(pData.title, pData.fileName);
-        const storageRef = ref(storage, `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`);
+        const storageRef = ref(storage, `Zpevnik_plus/${storageFilename}`);
         await deleteObject(storageRef);
       } catch (e) {}
     }
@@ -1497,7 +1497,7 @@ export const fetchSongTextFromStorage = async (
 
     if (song.title) {
       const storageFilename = getSongStorageFilename(song.title, song.fileName);
-      const pathPlus = `${BANDS_COLLECTION}/Zpevnik_plus_kapela/${storageFilename}`;
+      const pathPlus = `Zpevnik_plus/${storageFilename}`;
       const pathLegacyPlus = `Zpevnik_plus/${storageFilename}`;
       const pathBand = bandId ? `${BANDS_COLLECTION}/${bandId}/songs/${storageFilename}` : pathPlus;
 
@@ -2057,7 +2057,7 @@ export const uploadSongPlusFileToStorage = async (
       ? fileName
       : `${fileName}.chordpro`;
 
-    const storagePath = `kapela_ios_android/Zpevnik_plus_kapela/${cleanFileName}`;
+    const storagePath = `Zpevnik_plus/${cleanFileName}`;
     const storageRef = ref(storage, storagePath);
 
     let blob: Blob;
