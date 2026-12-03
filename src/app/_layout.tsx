@@ -35,6 +35,15 @@ export default function RootLayout() {
         if (savedLang && (useAppStore.getState().setLanguage)) {
           useAppStore.getState().setLanguage(savedLang as any);
         }
+
+        // Bleskové před-načtení 5000+ skladeb Zpěvníku+ do RAM paměti při startu aplikace
+        const cached = (await AsyncStorage.getItem('@zpevnik_plus_local_index')) || (await AsyncStorage.getItem('@zpevnik_plus_cache_v2'));
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && parsed.length > 0 && useAppStore.getState().setSongsPlusCache) {
+            useAppStore.getState().setSongsPlusCache(parsed);
+          }
+        }
       } catch (e) {}
     })();
   }, []);
