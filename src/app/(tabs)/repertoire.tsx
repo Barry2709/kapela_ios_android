@@ -31,6 +31,7 @@ export default function RepertoireScreen() {
   const [songs, setSongs] = useState<Song[]>([]);
   const [isLoadingSongs, setIsLoadingSongs] = useState(false);
   const [isLoadingSingleSong, setIsLoadingSingleSong] = useState(false);
+  const [isSongsPlusLoaded, setIsSongsPlusLoaded] = useState(false);
   const [visibleSongsCount, setVisibleSongsCount] = useState<number>(15);
   const [initialSyncMessage, setInitialSyncMessage] = useState<string | null>(null);
   const [songsPlus, setSongsPlus] = useState<Song[]>([]);
