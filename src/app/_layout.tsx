@@ -13,7 +13,7 @@ LogBox.ignoreLogs([
 ]);
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // @ts-ignore
-import defaultZpevnikPlusSongs from '@/assets/zpevnik_plus_default_index.json';
+import defaultZpevnikPlusSongs from '../assets/zpevnik_plus_default_index.json';
 import { useAppStore } from '@/store/useAppStore';
 import { liveSyncService } from '@/services/liveSyncService';
 import { GlobalLiveLyricsModal } from '@/components/global-live-lyrics-modal';
