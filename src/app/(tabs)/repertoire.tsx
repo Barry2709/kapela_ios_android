@@ -109,7 +109,7 @@ export default function RepertoireScreen() {
           ...song,
           title: capitalizeFirstLetter(fixCzechDiacritics(song.title || '')),
         }));
-        cleanedData.sort((a, b) => a.title.localeCompare(b.title));
+        cleanedData.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
         setSongs(cleanedData);
       });
       return () => unsubscribe();
@@ -130,7 +130,7 @@ export default function RepertoireScreen() {
         ...song,
         title: capitalizeFirstLetter(fixCzechDiacritics(song.title || ''))
       }));
-      cleanedData.sort((a, b) => a.title.localeCompare(b.title));
+      cleanedData.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
       setSongs(cleanedData);
     } catch (e) {
       console.error("Nepodařilo se načíst písně:", e);
@@ -145,7 +145,7 @@ export default function RepertoireScreen() {
         ...song,
         title: capitalizeFirstLetter(fixCzechDiacritics(song.title || ''))
       }));
-      cleanedData.sort((a, b) => a.title.localeCompare(b.title));
+      cleanedData.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
       setSongsPlus(cleanedData);
     } catch (e) {
       console.error("Nepodařilo se načíst Zpěvník+:", e);
