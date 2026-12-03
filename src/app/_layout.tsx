@@ -12,6 +12,8 @@ LogBox.ignoreLogs([
   'BloomFilter',
 ]);
 import AsyncStorage from '@react-native-async-storage/async-storage';
+// @ts-ignore
+import defaultZpevnikPlusSongs from '@/assets/zpevnik_plus_default_index.json';
 import { useAppStore } from '@/store/useAppStore';
 import { liveSyncService } from '@/services/liveSyncService';
 import { GlobalLiveLyricsModal } from '@/components/global-live-lyrics-modal';
@@ -43,6 +45,10 @@ export default function RootLayout() {
           if (parsed && parsed.length > 0 && useAppStore.getState().setSongsPlusCache) {
             useAppStore.getState().setSongsPlusCache(parsed);
           }
+        } else if (defaultZpevnikPlusSongs && defaultZpevnikPlusSongs.length > 0 && useAppStore.getState().setSongsPlusCache) {
+          // OKAMŽITÝ 0.000 ms NÁBĚH ZE VESTAVĚNÉHO BALÍČKU 5290 SKLADEB
+          useAppStore.getState().setSongsPlusCache(defaultZpevnikPlusSongs as any);
+          AsyncStorage.setItem('@zpevnik_plus_local_index', JSON.stringify(defaultZpevnikPlusSongs)).catch(() => {});
         }
       } catch (e) {}
     })();

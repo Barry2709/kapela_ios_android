@@ -18,6 +18,8 @@ import { syncStorageToFirestoreBatch, getSongs, addSong, updateSong, deleteSong,
 import { AddSongForm } from '@/components/add-song-form';
 import { SongLyricsViewer } from '@/components/song-lyrics-viewer';
 import { AudioRecorder } from '@/components/audio-recorder';
+// @ts-ignore
+import defaultZpevnikPlusSongs from '@/assets/zpevnik_plus_default_index.json';
 import { fixCzechDiacritics, decodeBytesToCzechText, base64ToUint8Array, capitalizeFirstLetter, hasVocalsInProfile, getMemberDisplayName } from '@/utils/diacritics';
 import { useTranslation } from '@/utils/i18n';
 
