@@ -2,6 +2,8 @@ import { useAppStore } from '@/store/useAppStore';
 
 const translations = {
   cs: {
+    'repertoire.loadingDatabase': 'Načítám databázi skladeb...',
+
     'repertoire.loadingCurrentSong': 'Stahuji aktuální verzi písně z Firebase...',
 
     'repertoire.loadingSongs': 'Načítám písně...',
@@ -941,6 +943,8 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   sk: {
+    'repertoire.loadingDatabase': 'Načítavam databázu piesní...',
+
     'repertoire.loadingCurrentSong': 'Sťahujem aktuálnu verziu piesne z Firebase...',
 
     'repertoire.loadingSongs': 'Načítavam piesne...',
@@ -1871,6 +1875,8 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   en: {
+    'repertoire.loadingDatabase': 'Loading song database...',
+
     'repertoire.loadingCurrentSong': 'Downloading latest song version from Firebase...',
 
     'repertoire.loadingSongs': 'Loading songs...',
@@ -2816,6 +2822,8 @@ const translations = {
     'form.concert.contactRole': ''
   },
   de: {
+    'repertoire.loadingDatabase': 'Lade Lieder-Datenbank...',
+
     'repertoire.loadingCurrentSong': 'Lade die neueste Songversion von Firebase herunter...',
 
     'repertoire.loadingSongs': 'Lade Lieder...',
@@ -3757,6 +3765,8 @@ const translations = {
     "settings.calendar.googleBotHint": "Für die automatische Synchronisierung teilen Sie Ihren Google-Kalender mit dieser E-Mail:"
   },
   pl: {
+    'repertoire.loadingDatabase': 'Ładowanie bazy piosenek...',
+
     'repertoire.loadingCurrentSong': 'Pobieranie najnowszej wersji piosenki z Firebase...',
 
     'repertoire.loadingSongs': 'Ładowanie piosenek...',
@@ -4698,6 +4708,8 @@ const translations = {
     "settings.calendar.googleBotHint": "Udostępnij swój Kalendarz Google na ten e-mail:"
   },
   es: {
+    'repertoire.loadingDatabase': 'Cargando base de datos de canciones...',
+
     'repertoire.loadingCurrentSong': 'Descargando la última versión de la canción desde Firebase...',
 
     'repertoire.loadingSongs': 'Cargando canciones...',
@@ -5639,6 +5651,8 @@ const translations = {
     "settings.calendar.googleBotHint": "Comparte tu Google Calendar con este correo:"
   },
   fr: {
+    'repertoire.loadingDatabase': 'Chargement de la base de données de chansons...',
+
     'repertoire.loadingCurrentSong': 'Téléchargement de la dernière version de la chanson depuis Firebase...',
 
     'repertoire.loadingSongs': 'Chargement des chansons...',
