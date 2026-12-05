@@ -141,7 +141,6 @@ export default function RepertoireScreen() {
   };
 
   const loadSongsPlus = async () => {
-    if (!activeBand) return;
     try {
       const data = await getSongsPlus();
       const cleanedData = data.map(song => ({
