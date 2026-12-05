@@ -909,7 +909,7 @@ export default function RepertoireScreen() {
 
                 {filteredSongs.length === 0 && (!isLoadingSongs) && (
                   <ThemedText type="small" themeColor="textSecondary" style={{ textAlign: 'center', marginTop: 20 }}>
-                    {t('repertoire.empty.filter')}
+                    {repertoireTab === 'zpevnik_plus' && !searchText.trim() ? (t('repertoire.loadingDatabase') || 'Načítám databázi skladeb...') : t('repertoire.empty.filter')}
                   </ThemedText>
                 )}
               </View>
