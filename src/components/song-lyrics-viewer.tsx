@@ -1605,7 +1605,23 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
               size={18}
               tintColor={isFullScreenMode ? '#2196f3' : effectiveTextColor}
             />
-          </Pressable></ScrollView>
+          </Pressable>
+
+          {/* 11. Přepínač Světlého / Amoled Tmavého (Pódiového) režimu - Měsíc / Sluníčko */}
+          <Pressable
+            style={styles.smallCtrlBtn}
+            onPress={() => setIsInverted(!isInverted)}
+          >
+            <SymbolView
+              name={isInverted
+                ? { ios: 'sun.max.fill', android: 'light_mode', web: 'light_mode' }
+                : { ios: 'moon.fill', android: 'dark_mode', web: 'dark_mode' }
+              }
+              size={18}
+              tintColor={isInverted ? '#ffc107' : effectiveTextColor}
+            />
+          </Pressable>
+        </ScrollView>
 
         {/* Hlavní zobrazení textu a akordů */}
         <ScrollView
