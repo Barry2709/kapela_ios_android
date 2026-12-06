@@ -1459,26 +1459,19 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
             </Pressable>
           </View>
 
-          {/* 7A. Mikrofon - Režim Zpěvák (skrýt akordy) */}
+          {/* 7. Přepínač Mód Zpěvák / Akordy (Jediná ikonka bez popisku) */}
           <Pressable
-            style={[styles.smallCtrlBtn, { backgroundColor: isSingerMode ? '#2196f3' : 'rgba(150,150,150,0.2)' }]}
-            onPress={() => setIsSingerMode(true)}
+            style={[styles.smallCtrlBtn, { backgroundColor: isSingerMode ? 'rgba(33,150,243,0.25)' : 'transparent' }]}
+            onPress={() => setIsSingerMode(!isSingerMode)}
           >
-            <SymbolView name={{ ios: 'mic.fill', android: 'mic', web: 'mic' }} size={16} tintColor={isSingerMode ? '#fff' : effectiveTextColor} />
-            <ThemedText type="smallBold" style={{ color: isSingerMode ? '#fff' : effectiveTextColor, fontSize: 11, marginLeft: 4 }}>
-              {t('lyrics.singerMode') || 'Zpěvák'}
-            </ThemedText>
-          </Pressable>
-
-          {/* 7B. Kytara - Režim Akordy (zobrazit akordy) */}
-          <Pressable
-            style={[styles.smallCtrlBtn, { backgroundColor: !isSingerMode ? '#ff9800' : 'rgba(150,150,150,0.2)' }]}
-            onPress={() => setIsSingerMode(false)}
-          >
-            <SymbolView name={{ ios: 'music.note', android: 'music_note', web: 'music_note' }} size={16} tintColor={!isSingerMode ? '#fff' : effectiveTextColor} />
-            <ThemedText type="smallBold" style={{ color: !isSingerMode ? '#fff' : effectiveTextColor, fontSize: 11, marginLeft: 4 }}>
-              {t('lyrics.musicianMode') || 'Akordy'}
-            </ThemedText>
+            <SymbolView
+              name={isSingerMode
+                ? { ios: 'music.note', android: 'music_note', web: 'music_note' }
+                : { ios: 'mic.fill', android: 'mic', web: 'mic' }
+              }
+              size={18}
+              tintColor={isSingerMode ? '#2196f3' : effectiveTextColor}
+            />
           </Pressable>
 
           {/* 7C. Auto-scroll (Posun) */}
