@@ -100,6 +100,12 @@
 
 - **Účet Expo (EAS):** Aktivní plán Starter.
 - **Aktivní kanál pro aktualizace v aplikaci:** `production`.
+- **📌 Stabilní odladěný bod zálohy (Commit `fa8f78a`):**
+  - **Zpěvník+:** 100% zfunkčněné ukládání a načítání skladeb.
+  - **Firebase Storage:** Přímý upload a stahování z vaší složky `Zpevnik_plus/`.
+  - **Firestore Database:** Globální kolekce `Zpevnik_plus_kapela`.
+  - **Čisté zobrazení textů:** Všechny zbytečné tagy a kódy ve složených závorkách `{ }` jsou v prohlížeči skryté.
+  - **Jazyky:** Správné načítací hlášky ve všech 7 jazycích.
 
 ## 7. Novinky
 
