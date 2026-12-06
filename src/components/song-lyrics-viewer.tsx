@@ -1571,7 +1571,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
           {/* 10. Tlačítko Roztažení na celou obrazovku */}
           <Pressable
             style={[styles.smallCtrlBtn, { backgroundColor: isFullScreenMode ? 'rgba(33,150,243,0.25)' : 'transparent' }]}
-            onPress={toggleFullScreenMode}
+            onPress={handleApplyAutoFit}
           >
             <SymbolView
               name={isFullScreenMode ? { ios: 'arrow.down.right.and.arrow.up.left', android: 'fullscreen_exit', web: 'fullscreen_exit' } : { ios: 'arrow.up.left.and.arrow.down.right', android: 'fullscreen', web: 'fullscreen' }}
