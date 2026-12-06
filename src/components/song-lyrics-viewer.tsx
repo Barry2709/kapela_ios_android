@@ -162,6 +162,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
   const [transpose, setTranspose] = useState(0);
   const [capo, setCapo] = useState(0); // Osobní Capo člena (0 až 12)
   const [fontSize, setFontSize] = useState(18);
+  const [isSingerMode, setIsSingerMode] = useState(false);
   const [isInverted, setIsInverted] = useState(false);
 
   // Stav a funkce pro roztažení na celou obrazovku / otočení
@@ -965,7 +966,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
         const bracketMatches = line.match(/\[([^\]]+)\]/g);
         const hasValidChords = bracketMatches?.some(m => isChordName(m.slice(1, -1)));
 
-        if (hasValidChords) {
+        if (hasValidChords && !isSingerMode) {
           const segments = parseChordProLine(line);
           const hasAnyChordInLine = segments.some(s => s.chord !== undefined);
 
@@ -1016,6 +1017,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
       const isChordLine = /^\s*([A-H][#b]?[m70-9]*)(\s+([A-H][#b]?[m70-9]*))*\s*$/i.test(line) && line.trim().length > 0;
 
       if (isChordLine) {
+        if (isSingerMode) return null;
         const tokens = line.split(/(\s+)/);
         return (
           <View key={lIdx} style={{ flexDirection: 'row', flexWrap: 'wrap', marginVertical: 1 }}>
@@ -1457,7 +1459,29 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
             </Pressable>
           </View>
 
-          {/* 7. Auto-scroll (Posun) */}
+          {/* 7A. Mikrofon - Režim Zpěvák (skrýt akordy) */}
+          <Pressable
+            style={[styles.smallCtrlBtn, { backgroundColor: isSingerMode ? '#2196f3' : 'rgba(150,150,150,0.2)' }]}
+            onPress={() => setIsSingerMode(true)}
+          >
+            <SymbolView name={{ ios: 'mic.fill', android: 'mic', web: 'mic' }} size={16} tintColor={isSingerMode ? '#fff' : effectiveTextColor} />
+            <ThemedText type="smallBold" style={{ color: isSingerMode ? '#fff' : effectiveTextColor, fontSize: 11, marginLeft: 4 }}>
+              {t('lyrics.singerMode') || 'Zpěvák'}
+            </ThemedText>
+          </Pressable>
+
+          {/* 7B. Kytara - Režim Akordy (zobrazit akordy) */}
+          <Pressable
+            style={[styles.smallCtrlBtn, { backgroundColor: !isSingerMode ? '#ff9800' : 'rgba(150,150,150,0.2)' }]}
+            onPress={() => setIsSingerMode(false)}
+          >
+            <SymbolView name={{ ios: 'music.note', android: 'music_note', web: 'music_note' }} size={16} tintColor={!isSingerMode ? '#fff' : effectiveTextColor} />
+            <ThemedText type="smallBold" style={{ color: !isSingerMode ? '#fff' : effectiveTextColor, fontSize: 11, marginLeft: 4 }}>
+              {t('lyrics.musicianMode') || 'Akordy'}
+            </ThemedText>
+          </Pressable>
+
+          {/* 7C. Auto-scroll (Posun) */}
           <Pressable
             style={[styles.scrollToggleBtn, { backgroundColor: isAutoScrolling ? '#4caf50' : 'rgba(150,150,150,0.2)' }]}
             onPress={() => setIsAutoScrolling(!isAutoScrolling)}
