@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { View, StyleSheet, ScrollView, Pressable, Platform, Modal, TextInput, Alert, Dimensions, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
+import { useKeepAwake } from 'expo-keep-awake';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
@@ -146,6 +147,7 @@ function ClassicMetronomeIcon({ size = 20, color = '#ffffff' }: { size?: number;
 }
 
 export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, onUpdateSong }: Props) {
+  useKeepAwake(); // Zamezí zhasnutí nebo zamčení displeje po dobu otevřeného prohlížeče
   const theme = useTheme();
   const { t } = useTranslation();
   const { currentUser, activeBand, activeRoleView } = useAppStore();
