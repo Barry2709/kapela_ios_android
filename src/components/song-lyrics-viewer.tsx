@@ -950,7 +950,15 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
   // Formátování řádků textu s akordy s započítáním transpozice i Capo
   const renderFormattedLyrics = (rawText: string) => {
     if (!rawText) return null;
-    const cleanText = fixCzechDiacritics(rawText.replace(/\{[^}]*\}/g, ''));
+    let cleanText = fixCzechDiacritics(rawText.replace(/\{[^}]*\}/g, ''));
+
+    // V Módu Zpěvák vymazat všechny akordy v hranatých závorkách [C], [Am], [G7]...
+    if (isSingerMode) {
+      cleanText = cleanText.replace(/\[([^\]]+)\]/g, (match, p1) => {
+        return isChordName(p1) ? '' : match;
+      });
+    }
+
     const lines = cleanText.split('\n');
 
     return lines.map((line, lIdx) => {
