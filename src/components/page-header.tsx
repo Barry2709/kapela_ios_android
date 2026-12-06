@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from './themed-text';
+import { SymbolView } from 'expo-symbols';
 import { Spacing } from '@/constants/theme';
 
 interface Props {

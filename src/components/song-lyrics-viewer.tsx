@@ -10,6 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/utils/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { Song, AudioRecord } from '@/types';
+import { saveOfflineLyrics, getOfflineLyrics } from '@/services/offlineSyncService';
 import { fixCzechDiacritics, capitalizeFirstLetter } from '@/utils/diacritics';
 import { useAudioRecorder, useAudioRecorderState, useAudioPlayer, AudioModule, RecordingPresets } from 'expo-audio';
 import { updateSong, fetchSongTextFromStorage, subscribeToSong, addAudioRecord, uploadAudioToStorage, subscribeToAudioRecords } from '@/services/firebaseService';
@@ -295,7 +296,23 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
     setSongsList(initialSongs);
   }, [initialSongs]);
 
+
+
+
   const currentSong = songsList[currentIndex] || songsList[0];
+
+  // Automatické kešování textu pro 100% offline režim
+  useEffect(() => {
+    if (currentSong?.id && currentSong?.lyrics) {
+      saveOfflineLyrics(currentSong.id, currentSong.lyrics);
+    } else if (currentSong?.id && !currentSong?.lyrics) {
+      getOfflineLyrics(currentSong.id).then(cached => {
+        if (cached) {
+          setSongsList(prev => prev.map((s, idx) => idx === currentIndex ? { ...s, lyrics: cached } : s));
+        }
+      });
+    }
+  }, [currentSong?.id, currentSong?.lyrics]);
 
   // Stav a vyhledávání audio nahrávek propojených se skladbou
   const [allAudioRecords, setAllAudioRecords] = useState<AudioRecord[]>([]);
