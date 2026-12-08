@@ -688,6 +688,32 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
               </Pressable>
             </ThemedView>
 
+            {/* Přepínač přístupnosti Zpěvníku pro Fanoušky (Šoupátko) */}
+            <ThemedView type="backgroundElement" style={styles.techSummaryCard}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <View style={{ flex: 1, marginRight: 10 }}>
+                  <ThemedText type="smallBold" style={{ fontSize: 15 }}>
+                    {band?.isSongbookPublicForFans
+                      ? (t('settings.disableSongbookForFans') || 'Znepřístupnit zpěvník fanouškům')
+                      : (t('settings.enableSongbookForFans') || 'Zpřístupnit zpěvník fanouškům')}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary" style={{ marginTop: 2, fontSize: 12 }}>
+                    {band?.isSongbookPublicForFans
+                      ? 'Zpěvník je momentálně viditelný pro fanklub.'
+                      : 'Povolí zobrazení záložky Zpěvník pro registrované fanoušky.'}
+                  </ThemedText>
+                </View>
+                <Switch
+                  value={!!band?.isSongbookPublicForFans}
+                  onValueChange={(val) => {
+                    onSave({ isSongbookPublicForFans: val });
+                  }}
+                  trackColor={{ false: 'rgba(200,200,200,0.3)', true: '#4caf50' }}
+                  thumbColor={band?.isSongbookPublicForFans ? '#fff' : '#f4f3f4'}
+                />
+              </View>
+            </ThemedView>
+
             {/* 1. Nastavit technický rider */}
             <ThemedView type="backgroundElement" style={styles.techSummaryCard}>
               <ThemedText type="default" style={{ fontWeight: 'bold', fontSize: 16, marginBottom: 4 }}>
