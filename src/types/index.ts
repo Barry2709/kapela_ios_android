@@ -10,6 +10,7 @@ export interface StageplanMember {
 }
 
 export interface Band {
+  isSongbookPublicForFans?: boolean;
   id: string;
   name: string;
   logoUri?: string;

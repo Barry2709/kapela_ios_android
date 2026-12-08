@@ -2,6 +2,9 @@ import { useAppStore } from '@/store/useAppStore';
 
 const translations = {
   cs: {
+    'settings.enableSongbookForFans': 'Zpřístupnit zpěvník fanouškům',
+    'settings.disableSongbookForFans': 'Znepřístupnit zpěvník fanouškům',
+
     'lyrics.singerMode': 'Zpěvák',
     'lyrics.musicianMode': 'Akordy',
 
@@ -946,6 +949,9 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   sk: {
+    'settings.enableSongbookForFans': 'Sprístupniť spevník fanúšikom',
+    'settings.disableSongbookForFans': 'Zneuprístupniť spevník fanúšikom',
+
     'lyrics.singerMode': 'Spevák',
     'lyrics.musicianMode': 'Akordy',
 
@@ -1881,6 +1887,9 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   en: {
+    'settings.enableSongbookForFans': 'Make songbook accessible to fans',
+    'settings.disableSongbookForFans': 'Make songbook inaccessible to fans',
+
     'lyrics.singerMode': 'Singer',
     'lyrics.musicianMode': 'Chords',
 
@@ -2831,6 +2840,9 @@ const translations = {
     'form.concert.contactRole': ''
   },
   de: {
+    'settings.enableSongbookForFans': 'Liederbuch für Fans freigeben',
+    'settings.disableSongbookForFans': 'Liederbuch für Fans sperren',
+
     'lyrics.singerMode': 'Sänger',
     'lyrics.musicianMode': 'Akkorde',
 
@@ -3777,6 +3789,9 @@ const translations = {
     "settings.calendar.googleBotHint": "Für die automatische Synchronisierung teilen Sie Ihren Google-Kalender mit dieser E-Mail:"
   },
   pl: {
+    'settings.enableSongbookForFans': 'Udostępnij śpiewnik fanom',
+    'settings.disableSongbookForFans': 'Zablokuj śpiewnik fanom',
+
     'lyrics.singerMode': 'Wokalista',
     'lyrics.musicianMode': 'Akordy',
 
@@ -4723,6 +4738,9 @@ const translations = {
     "settings.calendar.googleBotHint": "Udostępnij swój Kalendarz Google na ten e-mail:"
   },
   es: {
+    'settings.enableSongbookForFans': 'Hacer cancionero accesible a los fans',
+    'settings.disableSongbookForFans': 'Hacer cancionero inaccesible a los fans',
+
     'lyrics.singerMode': 'Cantante',
     'lyrics.musicianMode': 'Acordes',
 
@@ -5669,6 +5687,9 @@ const translations = {
     "settings.calendar.googleBotHint": "Comparte tu Google Calendar con este correo:"
   },
   fr: {
+    'settings.enableSongbookForFans': 'Rendre le carnet de chants accessible aux fans',
+    'settings.disableSongbookForFans': 'Rendre le carnet de chants inaccessible aux fans',
+
     'lyrics.singerMode': 'Chanteur',
     'lyrics.musicianMode': 'Accords',
 
