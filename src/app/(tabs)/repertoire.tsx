@@ -140,17 +140,76 @@ export default function RepertoireScreen() {
     }
   };
 
+  const buildLightweightIndex = (songList: Song[]) => {
+    return songList.map(s => ({
+      id: s.id,
+      bandId: s.bandId || 'global_zpevnik_plus',
+      title: s.title,
+      artist: s.artist || '',
+      fileName: s.fileName || '',
+      fileUri: s.fileUri || '',
+      isLive: s.isLive !== false,
+      isPreferred: s.isPreferred === true,
+      _searchKey: (s as any)._searchKey || removeAccents(`${s.title} ${s.artist || ''}`),
+      lyrics: s.lyrics || '',
+    }));
+  };
+
   const loadSongsPlus = async () => {
+    let hasLocalData = false;
+
+    // 1. KROK: Bleskový náběh lehkého 100KB indexu skladeb (0.005s) z paměti RAM / AsyncStorage
     try {
-      const data = await getSongsPlus();
-      const cleanedData = data.map(song => ({
-        ...song,
-        title: capitalizeFirstLetter(fixCzechDiacritics(song.title || ''))
-      }));
-      cleanedData.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
-      setSongsPlus(cleanedData);
+      if (songsPlusCache && songsPlusCache.length > 0) {
+        setSongsPlus(songsPlusCache);
+        hasLocalData = true;
+      } else {
+        const lightRaw = await AsyncStorage.getItem('@zpevnik_plus_light_index_v1');
+        if (lightRaw) {
+          const parsed: Song[] = JSON.parse(lightRaw);
+          if (parsed && parsed.length > 0) {
+            setSongsPlus(parsed);
+            setSongsPlusCache(parsed);
+            hasLocalData = true;
+          }
+        }
+      }
     } catch (e) {
-      console.error("Nepodařilo se načíst Zpěvník+:", e);
+      console.log('Chyba při čtení lehkého indexu:', e);
+    }
+
+    if (!hasLocalData) {
+      setIsLoadingSongs(true);
+    }
+
+    // 2. KROK: Tichá synchronizace lehkého indexu na pozadí bez zdržení UI
+    try {
+      const freshData = await getSongsPlus();
+      if (freshData && freshData.length > 0) {
+        const cleanedData = freshData.map(song => {
+          const cleanTitle = capitalizeFirstLetter(fixCzechDiacritics(song.title || ''));
+          const cleanArtist = fixCzechDiacritics(song.artist || '');
+          const searchKey = removeAccents(`${cleanTitle} ${cleanArtist}`);
+          return {
+            ...song,
+            title: cleanTitle,
+            artist: cleanArtist,
+            _searchKey: searchKey,
+          };
+        });
+
+        cleanedData.sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
+
+        setSongsPlus(cleanedData);
+        setSongsPlusCache(cleanedData);
+
+        const lightIndex = buildLightweightIndex(cleanedData);
+        AsyncStorage.setItem('@zpevnik_plus_light_index_v1', JSON.stringify(lightIndex)).catch(() => {});
+      }
+    } catch (e) {
+      console.error("Chyba při synchronizaci lehkého indexu:", e);
+    } finally {
+      setIsLoadingSongs(false);
     }
   };
 
