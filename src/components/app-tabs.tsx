@@ -99,6 +99,29 @@ export default function AppTabs() {
             </ThemedText>
           </Pressable>
 
+          {/* Zpěvník pro Fanoušky (za Poptávky) */}
+          <Pressable
+            style={styles.tabItem}
+            onPress={() => {
+              setRepertoireTab('zpevnik_plus');
+              props.navigation.navigate('repertoire');
+            }}
+          >
+            <SymbolView
+              name={{ ios: 'book.closed.fill', android: 'menu_book', web: 'menu_book' }}
+              tintColor={currentRoute === 'repertoire' ? theme.text : theme.textSecondary}
+              size={24}
+            />
+            <ThemedText
+              type="smallBold"
+              style={{ color: currentRoute === 'repertoire' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {t('events.title.songbook') || 'Zpěvník'}
+            </ThemedText>
+          </Pressable>
+
           {/* Kapela */}
           <Pressable
             style={styles.tabItem}
