@@ -25,8 +25,8 @@ interface AppState {
   setManageBandTab: (tab: 'band' | 'members' | 'tech' | 'settings' | 'fans') => void;
 
   // Aktivní podzáložka na stránce Akce ('akce' | 'poptavky' | 'rezervace' | 'absence')
-  eventsTab: 'akce' | 'poptavky' | 'rezervace' | 'absence';
-  setEventsTab: (tab: 'akce' | 'poptavky' | 'rezervace' | 'absence') => void;
+  eventsTab: 'akce' | 'poptavky' | 'zpevnik' | 'rezervace' | 'absence';
+  setEventsTab: (tab: 'akce' | 'poptavky' | 'zpevnik' | 'rezervace' | 'absence') => void;
 
   // Aktivní podzáložka na stránce Zpěvník ('nase_pisne' | 'zpevnik_plus' | 'audio_zapisnik')
   repertoireTab: 'nase_pisne' | 'zpevnik_plus' | 'audio_zapisnik';

@@ -2,6 +2,8 @@ import { useAppStore } from '@/store/useAppStore';
 
 const translations = {
   cs: {
+    'events.title.songbook': 'Zpěvník',
+
     'settings.enableSongbookForFans': 'Zpřístupnit zpěvník fanouškům',
     'settings.disableSongbookForFans': 'Znepřístupnit zpěvník fanouškům',
 
@@ -949,6 +951,8 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   sk: {
+    'events.title.songbook': 'Spevník',
+
     'settings.enableSongbookForFans': 'Sprístupniť spevník fanúšikom',
     'settings.disableSongbookForFans': 'Zneuprístupniť spevník fanúšikom',
 
@@ -1887,6 +1891,8 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   en: {
+    'events.title.songbook': 'Songbook',
+
     'settings.enableSongbookForFans': 'Make songbook accessible to fans',
     'settings.disableSongbookForFans': 'Make songbook inaccessible to fans',
 
@@ -2840,6 +2846,8 @@ const translations = {
     'form.concert.contactRole': ''
   },
   de: {
+    'events.title.songbook': 'Liederbuch',
+
     'settings.enableSongbookForFans': 'Liederbuch für Fans freigeben',
     'settings.disableSongbookForFans': 'Liederbuch für Fans sperren',
 
@@ -3789,6 +3797,8 @@ const translations = {
     "settings.calendar.googleBotHint": "Für die automatische Synchronisierung teilen Sie Ihren Google-Kalender mit dieser E-Mail:"
   },
   pl: {
+    'events.title.songbook': 'Śpiewnik',
+
     'settings.enableSongbookForFans': 'Udostępnij śpiewnik fanom',
     'settings.disableSongbookForFans': 'Zablokuj śpiewnik fanom',
 
@@ -4738,6 +4748,8 @@ const translations = {
     "settings.calendar.googleBotHint": "Udostępnij swój Kalendarz Google na ten e-mail:"
   },
   es: {
+    'events.title.songbook': 'Cancionero',
+
     'settings.enableSongbookForFans': 'Hacer cancionero accesible a los fans',
     'settings.disableSongbookForFans': 'Hacer cancionero inaccesible a los fans',
 
@@ -5687,6 +5699,8 @@ const translations = {
     "settings.calendar.googleBotHint": "Comparte tu Google Calendar con este correo:"
   },
   fr: {
+    'events.title.songbook': 'Carnet de chants',
+
     'settings.enableSongbookForFans': 'Rendre le carnet de chants accessible aux fans',
     'settings.disableSongbookForFans': 'Rendre le carnet de chants inaccessible aux fans',
 

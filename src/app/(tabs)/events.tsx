@@ -778,6 +778,7 @@ const handleSaveAbsence = async (absenceData: Omit<Absence, 'id'>) => {
   const titleMap: Record<string, string> = {
     akce: t('events.title.eventsRehearsals'),
     poptavky: t('events.title.inquiries'),
+    zpevnik: t('events.title.songbook') || 'Zpěvník',
     rezervace: t('events.title.reservations'),
     absence: t('events.title.absences'),
   };
@@ -1604,6 +1605,18 @@ const handleSaveAbsence = async (absenceData: Omit<Absence, 'id'>) => {
                     {t('events.empty.noEventsText')}
                   </ThemedText>
                 )}
+              </View>
+            </View>
+          )}
+
+          
+          {/* SEKCE ZPĚVNÍK PRO FANOUŠKY (PRÁZDNÁ) */}
+          {eventsTab === 'zpevnik' && (
+            <View style={styles.sectionContainer}>
+              <View style={styles.sectionHeader}>
+                <ThemedText type="subtitle" style={{ fontSize: 18 }}>
+                  {t('events.title.songbook') || 'Zpěvník'}
+                </ThemedText>
               </View>
             </View>
           )}
