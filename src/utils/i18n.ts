@@ -2,6 +2,9 @@ import { useAppStore } from '@/store/useAppStore';
 
 const translations = {
   cs: {
+    'nav.bandSongbooks': 'Kapelní zpěvníky',
+    'nav.selectBandSongbookPrompt': 'Vyberte kapelní zpěvník k zobrazení:',
+
     'nav.mySongbook': 'Můj zpěvník',
 
     'events.title.songbook': 'Zpěvník',
@@ -953,6 +956,9 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   sk: {
+    'nav.bandSongbooks': 'Kapelné spevníky',
+    'nav.selectBandSongbookPrompt': 'Vyberte kapelný spevník na zobrazenie:',
+
     'nav.mySongbook': 'Môj spevník',
 
     'events.title.songbook': 'Spevník',
@@ -1895,6 +1901,9 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   en: {
+    'nav.bandSongbooks': 'Band Songbooks',
+    'nav.selectBandSongbookPrompt': 'Select a band songbook to view:',
+
     'nav.mySongbook': 'My Songbook',
 
     'events.title.songbook': 'Songbook',
@@ -2852,6 +2861,9 @@ const translations = {
     'form.concert.contactRole': ''
   },
   de: {
+    'nav.bandSongbooks': 'Liederbücher der Bands',
+    'nav.selectBandSongbookPrompt': 'Wählen Sie ein Liederbuch zum Anzeigen:',
+
     'nav.mySongbook': 'Mein Liederbuch',
 
     'events.title.songbook': 'Liederbuch',
@@ -3805,6 +3817,9 @@ const translations = {
     "settings.calendar.googleBotHint": "Für die automatische Synchronisierung teilen Sie Ihren Google-Kalender mit dieser E-Mail:"
   },
   pl: {
+    'nav.bandSongbooks': 'Śpiewniki zespołów',
+    'nav.selectBandSongbookPrompt': 'Wybierz śpiewnik zespołu:',
+
     'nav.mySongbook': 'Mój śpiewnik',
 
     'events.title.songbook': 'Śpiewnik',
@@ -4758,6 +4773,9 @@ const translations = {
     "settings.calendar.googleBotHint": "Udostępnij swój Kalendarz Google na ten e-mail:"
   },
   es: {
+    'nav.bandSongbooks': 'Cancioneros de bandas',
+    'nav.selectBandSongbookPrompt': 'Seleccione un cancionero de banda:',
+
     'nav.mySongbook': 'Mi cancionero',
 
     'events.title.songbook': 'Cancionero',
@@ -5711,6 +5729,9 @@ const translations = {
     "settings.calendar.googleBotHint": "Comparte tu Google Calendar con este correo:"
   },
   fr: {
+    'nav.bandSongbooks': 'Carnets de chants des groupes',
+    'nav.selectBandSongbookPrompt': 'Sélectionnez un carnet de chants de groupe :',
+
     'nav.mySongbook': 'Mon carnet de chants',
 
     'events.title.songbook': 'Carnet de chants',

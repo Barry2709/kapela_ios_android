@@ -16,7 +16,7 @@ export default function AppTabs() {
   const { t } = useTranslation();
 
   // Stav role uživatele a aktivní pod-záložky pro správu kapely, akce, zpěvník a pokladnu
-  const { activeBand, activeRoleView, manageBandTab, setManageBandTab, eventsTab, setEventsTab, repertoireTab, setRepertoireTab, treasuryTab, setTreasuryTab, showTunerModal, setShowTunerModal } = useAppStore();
+  const { activeBand, currentUser, activeRoleView, manageBandTab, setManageBandTab, eventsTab, setEventsTab, repertoireTab, setRepertoireTab, treasuryTab, setTreasuryTab, showTunerModal, setShowTunerModal } = useAppStore();
 
   const renderCustomTabBar = (props: any) => {
     const currentRoute = props.state.routes[props.state.index].name;
@@ -48,7 +48,9 @@ export default function AppTabs() {
               <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('nase_pisne')}>
                 <SymbolView name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }} tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary} size={24} />
                 <ThemedText type="smallBold" style={{ color: repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
-                  {activeBand?.name ? `Zpěvník ${activeBand.name}` : t('nav.ourSongs')}
+                  {(currentUser as any)?.followedBands?.length > 1
+                  ? (t('nav.bandSongbooks') || 'Kapelní zpěvníky')
+                  : (activeBand?.name ? `Zpěvník ${activeBand.name}` : t('nav.ourSongs'))}
                 </ThemedText>
               </Pressable>
             )}
