@@ -44,12 +44,14 @@ export default function AppTabs() {
               </ThemedText>
             </Pressable>
 
-            <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('nase_pisne')}>
-              <SymbolView name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }} tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary} size={24} />
-              <ThemedText type="smallBold" style={{ color: repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
-                {activeBand?.name ? `Zpěvník ${activeBand.name}` : t('nav.ourSongs')}
-              </ThemedText>
-            </Pressable>
+            {activeBand?.isSongbookPublicForFans && (
+              <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('nase_pisne')}>
+                <SymbolView name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }} tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary} size={24} />
+                <ThemedText type="smallBold" style={{ color: repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                  {activeBand?.name ? `Zpěvník ${activeBand.name}` : t('nav.ourSongs')}
+                </ThemedText>
+              </Pressable>
+            )}
 
             <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('zpevnik_plus')}>
               <SymbolView name={{ ios: 'plus.square.fill', android: 'add_box', web: 'add_box' }} tintColor={repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary} size={24} />

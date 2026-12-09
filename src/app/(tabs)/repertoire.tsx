@@ -25,8 +25,16 @@ import { useTranslation } from '@/utils/i18n';
 
 export default function RepertoireScreen() {
   const theme = useTheme();
-  const { activeBand, activeRoleView, repertoireTab, currentUser, songsPlusCache, setSongsPlusCache } = useAppStore();
+  const { activeBand, activeRoleView, repertoireTab, setRepertoireTab, currentUser, songsPlusCache, setSongsPlusCache } = useAppStore();
   const { t } = useTranslation();
+
+  // Automatické přesměrování fanouška ze Zpěvníku kapely na Zpěvník+, pokud kapela zpěvník nezpřístupnila
+  useEffect(() => {
+    if (activeRoleView === 'fan' && repertoireTab === 'nase_pisne' && !activeBand?.isSongbookPublicForFans) {
+      setRepertoireTab('zpevnik_plus');
+    }
+  }, [activeRoleView, repertoireTab, activeBand?.isSongbookPublicForFans]);
+
 
   const [songs, setSongs] = useState<Song[]>([]);
   const [isLoadingSongs, setIsLoadingSongs] = useState(false);
