@@ -60,16 +60,8 @@ export default function AppTabs() {
             <Pressable
               style={styles.tabItem}
               onPress={() => {
-                if (publicBands.length > 1) {
-                  setShowBandSelectorModal(true);
-                } else if (publicBands.length === 1) {
-                  setActiveBand(publicBands[0]);
-                  setRepertoireTab('nase_pisne');
-                  props.navigation.navigate('repertoire');
-                } else {
-                  setRepertoireTab('nase_pisne');
-                  props.navigation.navigate('repertoire');
-                }
+                // Při klepnutí na Kapelní zpěvníky VŽDY otevřít výběrové okno
+                setShowBandSelectorModal(true);
               }}
             >
               <SymbolView name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }} tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary} size={24} />
@@ -223,7 +215,7 @@ export default function AppTabs() {
           <Pressable
             style={styles.tabItem}
             onPress={() => {
-              setRepertoireTab('zpevnik_plus');
+              setRepertoireTab('my_songbook');
               props.navigation.navigate('repertoire');
             }}
           >

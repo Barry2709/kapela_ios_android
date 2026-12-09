@@ -28,6 +28,14 @@ export default function RepertoireScreen() {
   const { activeBand, activeRoleView, repertoireTab, setRepertoireTab, currentUser, songsPlusCache, setSongsPlusCache } = useAppStore();
   const { t } = useTranslation();
 
+  // Výchozí nastavení pro fanouška: při vstupu přejít na "Můj zpěvník"
+  useEffect(() => {
+    if (activeRoleView === 'fan' && !repertoireTab) {
+      setRepertoireTab('my_songbook');
+    }
+  }, [activeRoleView]);
+
+
   // Automatické přesměrování fanouška ze Zpěvníku kapely na Zpěvník+, pokud kapela zpěvník nezpřístupnila
   useEffect(() => {
     if (activeRoleView === 'fan' && repertoireTab === 'nase_pisne' && !activeBand?.isSongbookPublicForFans) {
