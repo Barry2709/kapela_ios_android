@@ -29,7 +29,7 @@ export default function AppTabs() {
   }, []);
 
   // Stav role uživatele a aktivní pod-záložky pro správu kapely, akce, zpěvník a pokladnu
-  const { activeBand, currentUser, activeRoleView, manageBandTab, setManageBandTab, eventsTab, setEventsTab, repertoireTab, setRepertoireTab, treasuryTab, setTreasuryTab, showTunerModal, setShowTunerModal } = useAppStore();
+  const { activeBand, setActiveBand, currentUser, activeRoleView, manageBandTab, setManageBandTab, eventsTab, setEventsTab, repertoireTab, setRepertoireTab, treasuryTab, setTreasuryTab, showTunerModal, setShowTunerModal } = useAppStore();
 
   const renderCustomTabBar = (props: any) => {
     const currentRoute = props.state.routes[props.state.index].name;
@@ -57,16 +57,28 @@ export default function AppTabs() {
               </ThemedText>
             </Pressable>
 
-            {activeBand?.isSongbookPublicForFans && (
-              <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('nase_pisne')}>
-                <SymbolView name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }} tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary} size={24} />
-                <ThemedText type="smallBold" style={{ color: repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
-                  {(currentUser as any)?.followedBands?.length > 1
+            <Pressable
+              style={styles.tabItem}
+              onPress={() => {
+                if (publicBands.length > 1) {
+                  setShowBandSelectorModal(true);
+                } else if (publicBands.length === 1) {
+                  setActiveBand(publicBands[0]);
+                  setRepertoireTab('nase_pisne');
+                  props.navigation.navigate('repertoire');
+                } else {
+                  setRepertoireTab('nase_pisne');
+                  props.navigation.navigate('repertoire');
+                }
+              }}
+            >
+              <SymbolView name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }} tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary} size={24} />
+              <ThemedText type="smallBold" style={{ color: repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                {publicBands.length > 1
                   ? (t('nav.bandSongbooks') || 'Kapelní zpěvníky')
                   : (activeBand?.name ? `Zpěvník ${activeBand.name}` : t('nav.ourSongs'))}
-                </ThemedText>
-              </Pressable>
-            )}
+              </ThemedText>
+            </Pressable>
 
             <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('zpevnik_plus')}>
               <SymbolView name={{ ios: 'plus.square.fill', android: 'add_box', web: 'add_box' }} tintColor={repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary} size={24} />
