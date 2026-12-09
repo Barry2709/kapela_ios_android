@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tabs } from 'expo-router';
+import { Tabs, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,7 @@ import { TunerModal } from './tuner-modal';
 import { useTranslation } from '@/utils/i18n';
 
 export default function AppTabs() {
+  const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -216,7 +217,7 @@ export default function AppTabs() {
             style={styles.tabItem}
             onPress={() => {
               setRepertoireTab('my_songbook');
-              props.navigation.navigate('repertoire');
+              router.navigate('/repertoire');
             }}
           >
             <SymbolView
@@ -885,6 +886,49 @@ export default function AppTabs() {
         onClose={() => setShowTunerModal(false)}
       />
     )}
+
+
+    {/* Modal pro výběr zpěvníku konkrétní kapely pro fanouška */}
+    <Modal visible={showBandSelectorModal} transparent animationType="fade" onRequestClose={() => setShowBandSelectorModal(false)}>
+      <Pressable style={styles.modalOverlay} onPress={() => setShowBandSelectorModal(false)}>
+        <View style={[styles.dialogModal, { backgroundColor: theme.background, borderColor: theme.backgroundElement }]}>
+          <ThemedText type="subtitle" style={{ fontSize: 18, marginBottom: 14, textAlign: 'center' }}>
+            {t('nav.selectBandSongbookPrompt') || 'Vyberte kapelní zpěvník k zobrazení:'}
+          </ThemedText>
+
+          <View style={{ gap: 10, width: '100%' }}>
+            {publicBands.map(b => (
+              <Pressable
+                key={b.id}
+                style={[
+                  styles.bandSelectCard,
+                  {
+                    backgroundColor: activeBand?.id === b.id ? 'rgba(33,150,243,0.2)' : 'rgba(200,200,200,0.12)',
+                    borderColor: activeBand?.id === b.id ? '#2196f3' : 'rgba(200,200,200,0.3)',
+                  }
+                ]}
+                onPress={() => {
+                  setActiveBand(b);
+                  setRepertoireTab('nase_pisne');
+                  setShowBandSelectorModal(false);
+                  router.navigate('/repertoire');
+                }}
+              >
+                <SymbolView name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }} size={22} tintColor={activeBand?.id === b.id ? '#2196f3' : theme.text} />
+                <ThemedText type="smallBold" style={{ fontSize: 16, color: activeBand?.id === b.id ? '#2196f3' : theme.text, marginLeft: 10 }}>
+                  Zpěvník {b.name}
+                </ThemedText>
+              </Pressable>
+            ))}
+          </View>
+
+          <Pressable style={[styles.cancelModalBtn, { marginTop: 16 }]} onPress={() => setShowBandSelectorModal(false)}>
+            <ThemedText type="smallBold" style={{ color: '#e91e63' }}>{t('home.misc.cancel') || 'Zrušit'}</ThemedText>
+          </Pressable>
+        </View>
+      </Pressable>
+    </Modal>
+
     </>
   );
 }
