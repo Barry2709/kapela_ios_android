@@ -21,97 +21,95 @@ export default function AppTabs() {
   const renderCustomTabBar = (props: any) => {
     const currentRoute = props.state.routes[props.state.index].name;
 
-    // DYNAMICKÁ SPODNÍ LIŠTA PRO ZPĚVNÍK / REPERTOÁR
+    // DYNAMICKÁ SPODNÍ LIŠTA PRO ZPĚVNÍK / REPERTOÁR PODLE ROLE (FAN VS ČLEN/ADMIN)
     if (currentRoute === 'repertoire') {
-      return (
-        <View
-          style={[
-            styles.bottomBar,
-            {
-              backgroundColor: theme.background,
-              borderTopColor: theme.backgroundElement,
-              height: 60 + (insets.bottom > 0 ? insets.bottom : 0),
-              paddingBottom: Math.max(insets.bottom, 8),
-            }
-          ]}
-        >
-          {/* Domů */}
-          <Pressable
-            style={styles.tabItem}
-            onPress={() => props.navigation.navigate('index')}
+      if (activeRoleView === 'fan') {
+        // SCÉNÁŘ B: FANOUŠCI -> Domů | Kapelní zpěvník | Zpěvník+ | Můj zpěvník
+        return (
+          <View
+            style={[
+              styles.bottomBar,
+              {
+                backgroundColor: theme.background,
+                borderTopColor: theme.backgroundElement,
+                height: 60 + (insets.bottom > 0 ? insets.bottom : 0),
+                paddingBottom: Math.max(insets.bottom, 8),
+              }
+            ]}
           >
-            <SymbolView
-              name={{ ios: 'house.fill', android: 'home', web: 'home' }}
-              tintColor={theme.textSecondary}
-              size={24}
-            />
-            <ThemedText
-              type="smallBold"
-              style={{ color: theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }}
-              numberOfLines={1}
-            >
-              {t('nav.home')}
-            </ThemedText>
-          </Pressable>
+            <Pressable style={styles.tabItem} onPress={() => props.navigation.navigate('index')}>
+              <SymbolView name={{ ios: 'house.fill', android: 'home', web: 'home' }} tintColor={theme.textSecondary} size={24} />
+              <ThemedText type="smallBold" style={{ color: theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                {t('nav.home')}
+              </ThemedText>
+            </Pressable>
 
-          {/* Kapelní zpěvník */}
-          <Pressable
-            style={styles.tabItem}
-            onPress={() => setRepertoireTab('nase_pisne')}
-          >
-            <SymbolView
-              name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }}
-              tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary}
-              size={24}
-            />
-            <ThemedText
-              type="smallBold"
-              style={{ color: repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }}
-              numberOfLines={1}
-            >
-              {activeBand?.name ? `Zpěvník ${activeBand.name}` : t('nav.ourSongs')}
-            </ThemedText>
-          </Pressable>
+            <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('nase_pisne')}>
+              <SymbolView name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }} tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary} size={24} />
+              <ThemedText type="smallBold" style={{ color: repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                {activeBand?.name ? `Zpěvník ${activeBand.name}` : t('nav.ourSongs')}
+              </ThemedText>
+            </Pressable>
 
-          {/* Zpěvník+ */}
-          <Pressable
-            style={styles.tabItem}
-            onPress={() => setRepertoireTab('zpevnik_plus')}
-          >
-            <SymbolView
-              name={{ ios: 'plus.square.fill', android: 'add_box', web: 'add_box' }}
-              tintColor={repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary}
-              size={24}
-            />
-            <ThemedText
-              type="smallBold"
-              style={{ color: repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }}
-              numberOfLines={1}
-            >
-              {t('nav.songbookPlus')}
-            </ThemedText>
-          </Pressable>
+            <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('zpevnik_plus')}>
+              <SymbolView name={{ ios: 'plus.square.fill', android: 'add_box', web: 'add_box' }} tintColor={repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary} size={24} />
+              <ThemedText type="smallBold" style={{ color: repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                {t('nav.songbookPlus')}
+              </ThemedText>
+            </Pressable>
 
-          {/* Můj zpěvník */}
-          <Pressable
-            style={styles.tabItem}
-            onPress={() => setRepertoireTab('my_songbook')}
+            <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('my_songbook')}>
+              <SymbolView name={{ ios: 'star.fill', android: 'star', web: 'star' }} tintColor={repertoireTab === 'my_songbook' ? theme.text : theme.textSecondary} size={24} />
+              <ThemedText type="smallBold" style={{ color: repertoireTab === 'my_songbook' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                {t('nav.mySongbook') || 'Můj zpěvník'}
+              </ThemedText>
+            </Pressable>
+          </View>
+        );
+      } else {
+        // SCÉNÁŘ A: ČLENOVÉ A ADMINI -> PŮVODNÍ STAV (Domů | Naše písně | Zpěvník+ | Audio zápisník)
+        return (
+          <View
+            style={[
+              styles.bottomBar,
+              {
+                backgroundColor: theme.background,
+                borderTopColor: theme.backgroundElement,
+                height: 60 + (insets.bottom > 0 ? insets.bottom : 0),
+                paddingBottom: Math.max(insets.bottom, 8),
+              }
+            ]}
           >
-            <SymbolView
-              name={{ ios: 'star.fill', android: 'star', web: 'star' }}
-              tintColor={repertoireTab === 'my_songbook' ? theme.text : theme.textSecondary}
-              size={24}
-            />
-            <ThemedText
-              type="smallBold"
-              style={{ color: repertoireTab === 'my_songbook' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }}
-              numberOfLines={1}
-            >
-              {t('nav.mySongbook') || 'Můj zpěvník'}
-            </ThemedText>
-          </Pressable>
-        </View>
-      );
+            <Pressable style={styles.tabItem} onPress={() => props.navigation.navigate('index')}>
+              <SymbolView name={{ ios: 'house.fill', android: 'home', web: 'home' }} tintColor={theme.textSecondary} size={24} />
+              <ThemedText type="smallBold" style={{ color: theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                {t('nav.home')}
+              </ThemedText>
+            </Pressable>
+
+            <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('nase_pisne')}>
+              <SymbolView name={{ ios: 'music.note.list', android: 'queue_music', web: 'queue_music' }} tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary} size={24} />
+              <ThemedText type="smallBold" style={{ color: repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                {t('nav.ourSongs')}
+              </ThemedText>
+            </Pressable>
+
+            <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('zpevnik_plus')}>
+              <SymbolView name={{ ios: 'plus.square.fill', android: 'add_box', web: 'add_box' }} tintColor={repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary} size={24} />
+              <ThemedText type="smallBold" style={{ color: repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                {t('nav.songbookPlus')}
+              </ThemedText>
+            </Pressable>
+
+            <Pressable style={styles.tabItem} onPress={() => setRepertoireTab('audio_zapisnik')}>
+              <SymbolView name={{ ios: 'mic.fill', android: 'mic', web: 'mic' }} tintColor={repertoireTab === 'audio_zapisnik' ? theme.text : theme.textSecondary} size={24} />
+              <ThemedText type="smallBold" style={{ color: repertoireTab === 'audio_zapisnik' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }} numberOfLines={1}>
+                {t('nav.audioNotepad')}
+              </ThemedText>
+            </Pressable>
+          </View>
+        );
+      }
     }
 
     // VZHLED PRO FANOUŠKY: Spodní lišta -> Domů, Poptávky, Kapela
