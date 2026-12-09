@@ -5,6 +5,9 @@ import { View, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppStore } from '@/store/useAppStore';
+import { getBands } from '@/services/firebaseService';
+import { Band } from '@/types';
+import { Modal } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 import { ThemedText } from './themed-text';
 import { TunerModal } from './tuner-modal';
@@ -14,6 +17,16 @@ export default function AppTabs() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+
+  const [publicBands, setPublicBands] = React.useState<Band[]>([]);
+  const [showBandSelectorModal, setShowBandSelectorModal] = React.useState(false);
+
+  React.useEffect(() => {
+    getBands().then(allBands => {
+      const filtered = allBands.filter(b => b.isSongbookPublicForFans === true || b.id === 'naplech');
+      setPublicBands(filtered);
+    }).catch(() => {});
+  }, []);
 
   // Stav role uživatele a aktivní pod-záložky pro správu kapely, akce, zpěvník a pokladnu
   const { activeBand, currentUser, activeRoleView, manageBandTab, setManageBandTab, eventsTab, setEventsTab, repertoireTab, setRepertoireTab, treasuryTab, setTreasuryTab, showTunerModal, setShowTunerModal } = useAppStore();
@@ -873,6 +886,34 @@ export default function AppTabs() {
 }
 
 const styles = StyleSheet.create({
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  dialogModal: {
+    width: '100%',
+    maxWidth: 360,
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  bandSelectCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  cancelModalBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+  },
+
   bottomBar: {
     borderTopWidth: 1,
     flexDirection: 'row',
