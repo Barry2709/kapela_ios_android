@@ -845,7 +845,7 @@ export default function AppTabs() {
         name="repertoire"
         options={{
           title: t('nav.repertoire'),
-          href: activeRoleView === 'fan' ? null : '/repertoire',
+          href: '/repertoire',
           tabBarIcon: ({ color }) => (
             <SymbolView name={{ ios: 'music.note.list', android: 'library_music', web: 'library_music' }} tintColor={color} size={24} />
           ),
