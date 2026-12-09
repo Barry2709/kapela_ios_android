@@ -29,8 +29,8 @@ interface AppState {
   setEventsTab: (tab: 'akce' | 'poptavky' | 'zpevnik' | 'rezervace' | 'absence') => void;
 
   // Aktivní podzáložka na stránce Zpěvník ('nase_pisne' | 'zpevnik_plus' | 'audio_zapisnik')
-  repertoireTab: 'nase_pisne' | 'zpevnik_plus' | 'audio_zapisnik';
-  setRepertoireTab: (tab: 'nase_pisne' | 'zpevnik_plus' | 'audio_zapisnik') => void;
+  repertoireTab: 'nase_pisne' | 'zpevnik_plus' | 'my_songbook' | 'audio_zapisnik';
+  setRepertoireTab: (tab: 'nase_pisne' | 'zpevnik_plus' | 'my_songbook' | 'audio_zapisnik') => void;
 
   // Aktivní podzáložka na stránce Pokladna ('prijem' | 'vydej' | 'doklady' | 'kniha_jizd')
   treasuryTab: 'overview' | 'prijem' | 'vydej' | 'doklady' | 'kniha_jizd';

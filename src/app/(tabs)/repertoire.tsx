@@ -573,6 +573,10 @@ export default function RepertoireScreen() {
   };
 
   const processSongsForView = (songList: Song[]) => {
+    if (repertoireTab === 'my_songbook') {
+      return songList.filter(song => song.isPreferred === true);
+    }
+
     return songList.filter(song => {
       if (repertoireTab === 'zpevnik_plus') {
         if (filterMode === 1 && song.isPreferred !== true) return false; // Oblíbené (pouze s isPreferred: true)
@@ -620,6 +624,7 @@ export default function RepertoireScreen() {
   const titleMap: Record<string, string> = {
     nase_pisne: t('nav.ourSongs'),
     zpevnik_plus: t('nav.songbookPlus'),
+    my_songbook: t('nav.mySongbook') || 'Můj zpěvník',
     audio_zapisnik: t('nav.audioNotepad'),
   };
 

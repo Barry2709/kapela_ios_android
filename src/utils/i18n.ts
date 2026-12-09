@@ -2,6 +2,8 @@ import { useAppStore } from '@/store/useAppStore';
 
 const translations = {
   cs: {
+    'nav.mySongbook': 'Můj zpěvník',
+
     'events.title.songbook': 'Zpěvník',
 
     'settings.enableSongbookForFans': 'Zpřístupnit zpěvník fanouškům',
@@ -951,6 +953,8 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   sk: {
+    'nav.mySongbook': 'Môj spevník',
+
     'events.title.songbook': 'Spevník',
 
     'settings.enableSongbookForFans': 'Sprístupniť spevník fanúšikom',
@@ -1891,6 +1895,8 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   en: {
+    'nav.mySongbook': 'My Songbook',
+
     'events.title.songbook': 'Songbook',
 
     'settings.enableSongbookForFans': 'Make songbook accessible to fans',
@@ -2846,6 +2852,8 @@ const translations = {
     'form.concert.contactRole': ''
   },
   de: {
+    'nav.mySongbook': 'Mein Liederbuch',
+
     'events.title.songbook': 'Liederbuch',
 
     'settings.enableSongbookForFans': 'Liederbuch für Fans freigeben',
@@ -3797,6 +3805,8 @@ const translations = {
     "settings.calendar.googleBotHint": "Für die automatische Synchronisierung teilen Sie Ihren Google-Kalender mit dieser E-Mail:"
   },
   pl: {
+    'nav.mySongbook': 'Mój śpiewnik',
+
     'events.title.songbook': 'Śpiewnik',
 
     'settings.enableSongbookForFans': 'Udostępnij śpiewnik fanom',
@@ -4748,6 +4758,8 @@ const translations = {
     "settings.calendar.googleBotHint": "Udostępnij swój Kalendarz Google na ten e-mail:"
   },
   es: {
+    'nav.mySongbook': 'Mi cancionero',
+
     'events.title.songbook': 'Cancionero',
 
     'settings.enableSongbookForFans': 'Hacer cancionero accesible a los fans',
@@ -5699,6 +5711,8 @@ const translations = {
     "settings.calendar.googleBotHint": "Comparte tu Google Calendar con este correo:"
   },
   fr: {
+    'nav.mySongbook': 'Mon carnet de chants',
+
     'events.title.songbook': 'Carnet de chants',
 
     'settings.enableSongbookForFans': 'Rendre le carnet de chants accessible aux fans',
