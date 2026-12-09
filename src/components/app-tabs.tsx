@@ -16,10 +16,103 @@ export default function AppTabs() {
   const { t } = useTranslation();
 
   // Stav role uživatele a aktivní pod-záložky pro správu kapely, akce, zpěvník a pokladnu
-  const { activeRoleView, manageBandTab, setManageBandTab, eventsTab, setEventsTab, repertoireTab, setRepertoireTab, treasuryTab, setTreasuryTab, showTunerModal, setShowTunerModal } = useAppStore();
+  const { activeBand, activeRoleView, manageBandTab, setManageBandTab, eventsTab, setEventsTab, repertoireTab, setRepertoireTab, treasuryTab, setTreasuryTab, showTunerModal, setShowTunerModal } = useAppStore();
 
   const renderCustomTabBar = (props: any) => {
     const currentRoute = props.state.routes[props.state.index].name;
+
+    // DYNAMICKÁ SPODNÍ LIŠTA PRO ZPĚVNÍK / REPERTOÁR
+    if (currentRoute === 'repertoire') {
+      return (
+        <View
+          style={[
+            styles.bottomBar,
+            {
+              backgroundColor: theme.background,
+              borderTopColor: theme.backgroundElement,
+              height: 60 + (insets.bottom > 0 ? insets.bottom : 0),
+              paddingBottom: Math.max(insets.bottom, 8),
+            }
+          ]}
+        >
+          {/* Domů */}
+          <Pressable
+            style={styles.tabItem}
+            onPress={() => props.navigation.navigate('index')}
+          >
+            <SymbolView
+              name={{ ios: 'house.fill', android: 'home', web: 'home' }}
+              tintColor={theme.textSecondary}
+              size={24}
+            />
+            <ThemedText
+              type="smallBold"
+              style={{ color: theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }}
+              numberOfLines={1}
+            >
+              {t('nav.home')}
+            </ThemedText>
+          </Pressable>
+
+          {/* Kapelní zpěvník */}
+          <Pressable
+            style={styles.tabItem}
+            onPress={() => setRepertoireTab('nase_pisne')}
+          >
+            <SymbolView
+              name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }}
+              tintColor={repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary}
+              size={24}
+            />
+            <ThemedText
+              type="smallBold"
+              style={{ color: repertoireTab === 'nase_pisne' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }}
+              numberOfLines={1}
+            >
+              {activeBand?.name ? `Zpěvník ${activeBand.name}` : t('nav.ourSongs')}
+            </ThemedText>
+          </Pressable>
+
+          {/* Zpěvník+ */}
+          <Pressable
+            style={styles.tabItem}
+            onPress={() => setRepertoireTab('zpevnik_plus')}
+          >
+            <SymbolView
+              name={{ ios: 'plus.square.fill', android: 'add_box', web: 'add_box' }}
+              tintColor={repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary}
+              size={24}
+            />
+            <ThemedText
+              type="smallBold"
+              style={{ color: repertoireTab === 'zpevnik_plus' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }}
+              numberOfLines={1}
+            >
+              {t('nav.songbookPlus')}
+            </ThemedText>
+          </Pressable>
+
+          {/* Můj zpěvník */}
+          <Pressable
+            style={styles.tabItem}
+            onPress={() => setRepertoireTab('my_songbook')}
+          >
+            <SymbolView
+              name={{ ios: 'star.fill', android: 'star', web: 'star' }}
+              tintColor={repertoireTab === 'my_songbook' ? theme.text : theme.textSecondary}
+              size={24}
+            />
+            <ThemedText
+              type="smallBold"
+              style={{ color: repertoireTab === 'my_songbook' ? theme.text : theme.textSecondary, fontSize: 11, marginTop: 3, textAlign: 'center', lineHeight: 12 }}
+              numberOfLines={1}
+            >
+              {t('nav.mySongbook') || 'Můj zpěvník'}
+            </ThemedText>
+          </Pressable>
+        </View>
+      );
+    }
 
     // VZHLED PRO FANOUŠKY: Spodní lišta -> Domů, Poptávky, Kapela
         // SCÉNÁŘ 0: Pohled Fanouška (Fan View) -> Domů, Fotogalerie, Poptávky, Kapela
