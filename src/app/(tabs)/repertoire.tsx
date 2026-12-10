@@ -133,7 +133,7 @@ export default function RepertoireScreen() {
         setSongs(cleanedData);
       });
       return () => unsubscribe();
-    } else if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
+    } else if (repertoireTab === 'zpevnik_plus') {
       loadSongsPlus();
     } else if ((repertoireTab as string) === 'my_songbook') {
       loadMySongs();
