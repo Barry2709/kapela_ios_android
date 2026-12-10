@@ -484,7 +484,7 @@ export default function RepertoireScreen() {
               createdAt: Date.now(),
             };
             newlyImportedMySongs.push(newSongObj);
-          } else if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
+          } else if (repertoireTab === 'zpevnik_plus') {
             const newSongData = {
               bandId: activeBand?.id || 'global_zpevnik_plus',
               title: item.title,
@@ -518,7 +518,7 @@ export default function RepertoireScreen() {
         }
 
         setIsImportingBatch(false);
-        if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
+        if (repertoireTab === 'zpevnik_plus') {
           loadSongsPlus();
         } else if ((repertoireTab as string) === 'my_songbook') {
           loadMySongs();
