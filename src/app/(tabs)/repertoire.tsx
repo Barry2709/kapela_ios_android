@@ -135,8 +135,33 @@ export default function RepertoireScreen() {
       return () => unsubscribe();
     } else if (repertoireTab === 'zpevnik_plus') {
       loadSongsPlus();
+    } else if (repertoireTab === 'my_songbook') {
+      loadMySongs();
     }
   }, [activeBand?.id, repertoireTab]);
+
+  const loadMySongs = async () => {
+    try {
+      const raw = await AsyncStorage.getItem('@my_songbook_songs');
+      if (raw) {
+        const parsed: Song[] = JSON.parse(raw);
+        setMySongs(parsed || []);
+      } else {
+        setMySongs([]);
+      }
+    } catch (e) {
+      console.error('Chyba při načítání Mého zpěvníku:', e);
+    }
+  };
+
+  const saveMySongsToDisk = async (newList: Song[]) => {
+    try {
+      setMySongs(newList);
+      await AsyncStorage.setItem('@my_songbook_songs', JSON.stringify(newList));
+    } catch (e) {
+      console.error('Chyba při ukládání Mého zpěvníku:', e);
+    }
+  };
 
   // Pouze členové kapely, kteří mají u sebe v profilu zadaný zpěv/vokál
   const vocalMembers = bandMembers.filter(hasVocalsInProfile);
@@ -505,8 +530,28 @@ export default function RepertoireScreen() {
   };
 
   const handleSaveSongUpdate = async (songData: Omit<Song, 'id'>) => {
-    if (!activeBand) return;
     try {
+      if (repertoireTab === 'my_songbook') {
+        if (editingSong) {
+          const updated = mySongs.map(s => s.id === editingSong.id ? { ...s, ...songData } : s);
+          await saveMySongsToDisk(updated);
+        } else {
+          const newSongObj: Song = {
+            id: `my_song_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+            ...songData,
+            bandId: activeBand?.id || 'local_user',
+            title: capitalizeFirstLetter(fixCzechDiacritics(songData.title || '')),
+            createdAt: Date.now(),
+          };
+          await saveMySongsToDisk([newSongObj, ...mySongs]);
+        }
+        setShowEditSongModal(false);
+        setEditingSong(null);
+        return;
+      }
+
+      if (!activeBand) return;
+
       if (editingSong) {
         if (repertoireTab === 'zpevnik_plus') {
           await updateSongPlus(editingSong.id, songData);
@@ -545,6 +590,14 @@ export default function RepertoireScreen() {
         text: t('events.alert.delete'),
         style: "destructive",
         onPress: async () => {
+          if (repertoireTab === 'my_songbook') {
+            const filtered = mySongs.filter(s => s.id !== songId);
+            await saveMySongsToDisk(filtered);
+            setShowEditSongModal(false);
+            setEditingSong(null);
+            return;
+          }
+
           if (!activeBand) return;
           if (repertoireTab === 'zpevnik_plus') {
             await deleteSongPlus(songId);
