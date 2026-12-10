@@ -662,7 +662,7 @@ export default function RepertoireScreen() {
           }}
         >
           {/* SEKCE NAŠE PÍSNĚ A ZPĚVNÍK + */}
-          {(repertoireTab === 'nase_pisne' || repertoireTab === 'zpevnik_plus') && (
+          {(repertoireTab === 'nase_pisne' || repertoireTab === 'zpevnik_plus' || repertoireTab === 'my_songbook') && (
             <View style={styles.sectionContainer}>
               {/* Hlavička s tlačítky pro Obnovení, Rychlou editaci, Smazání všech a Přidání */}
               <View style={styles.sectionHeader}>
@@ -707,7 +707,7 @@ export default function RepertoireScreen() {
                   )}
 
                   {/* Tlačítko Smazat vše (s vyžadováním potvrzení) */}
-                  {activeRoleView !== 'fan' && activeSongList.length > 0 && (
+                  {(activeRoleView !== 'fan' || repertoireTab === 'my_songbook') && activeSongList.length > 0 && (
                     <Pressable
                       style={[styles.circleAddBtn, { backgroundColor: 'rgba(233,30,99,0.15)' }]}
                       onPress={handleClearAllSongs}
