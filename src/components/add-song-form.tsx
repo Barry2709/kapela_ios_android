@@ -458,7 +458,7 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
         {Platform.OS === 'android' ? (
           <Pressable
             style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
-            onPress={() => setShowDriveModal(true)}
+            onPress={() => handlePickDocument('gdrive')}
           >
             <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={16} tintColor="#2196f3" />
             <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileGDrive')}</ThemedText>
