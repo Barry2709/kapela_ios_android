@@ -413,7 +413,7 @@ export default function RepertoireScreen() {
 
   const handleImportFileDirectly = async (source: 'local' | 'gdrive' | 'icloud') => {
     setShowSourcePickerModal(false);
-    if (!activeBand) return;
+    if (!activeBand && repertoireTab !== 'my_songbook' && repertoireTab !== 'zpevnik_plus') return;
 
     try {
       const result = await DocumentPicker.getDocumentAsync({
@@ -426,7 +426,6 @@ export default function RepertoireScreen() {
         setIsImportingBatch(true);
         setImportProgress({ current: 0, total: result.assets.length });
 
-        // KROK 1: OKAMŽITĚ v milisekundách paralelně načteme texty VŠECH souborů do paměti
         const preparedItems = await Promise.all(
           result.assets.map(async (asset) => {
             const rawTitle = extractTitleFromFileName(asset.name);
@@ -439,7 +438,6 @@ export default function RepertoireScreen() {
             let finalTitle = songTitle;
             let finalArtist = "";
 
-            // ChordPro parsing
             if (extractedLyrics) {
               const lines = extractedLyrics.split('\n');
               for (const line of lines) {
@@ -466,39 +464,64 @@ export default function RepertoireScreen() {
           })
         );
 
-        // KROK 2: Postupně uložíme kompletní načtená data z paměti na Firebase
+        const newlyImportedMySongs: Song[] = [];
+
         for (let i = 0; i < preparedItems.length; i++) {
           setImportProgress({ current: i + 1, total: preparedItems.length });
           const item = preparedItems[i];
 
-          const newSongData = {
-            bandId: activeBand.id,
-            title: item.title,
-            artist: item.artist,
-            fileUri: item.fileUri,
-            fileName: item.fileName,
-            fileSource: item.fileSource,
-            lyrics: item.lyrics,
-            isLive: true,
-            isPreferred: false,
-          };
-
-          let newSongId: string;
-          if (repertoireTab === 'zpevnik_plus') {
-            newSongId = await addSongPlus(newSongData);
-            if (item.lyrics) {
-              /* removed */
-                /* removed */
-                /* removed */
-            }
-          } else {
-            newSongId = await addSong(activeBand.id, newSongData);
+          if (repertoireTab === 'my_songbook') {
+            const newSongObj: Song = {
+              id: `my_song_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+              bandId: activeBand?.id || 'local_user',
+              title: capitalizeFirstLetter(fixCzechDiacritics(item.title || '')),
+              artist: item.artist || '',
+              lyrics: item.lyrics,
+              fileName: item.fileName,
+              fileUri: item.fileUri,
+              fileSource: item.fileSource,
+              isLive: true,
+              createdAt: Date.now(),
+            };
+            newlyImportedMySongs.push(newSongObj);
+          } else if (repertoireTab === 'zpevnik_plus') {
+            const newSongData = {
+              bandId: activeBand?.id || 'global_zpevnik_plus',
+              title: item.title,
+              artist: item.artist,
+              fileUri: item.fileUri,
+              fileName: item.fileName,
+              fileSource: item.fileSource,
+              lyrics: item.lyrics,
+              isLive: true,
+              isPreferred: false,
+            };
+            await addSongPlus(newSongData);
+          } else if (activeBand) {
+            const newSongData = {
+              bandId: activeBand.id,
+              title: item.title,
+              artist: item.artist,
+              fileUri: item.fileUri,
+              fileName: item.fileName,
+              fileSource: item.fileSource,
+              lyrics: item.lyrics,
+              isLive: true,
+              isPreferred: false,
+            };
+            await addSong(activeBand.id, newSongData);
           }
+        }
+
+        if (repertoireTab === 'my_songbook' && newlyImportedMySongs.length > 0) {
+          await saveMySongsToDisk([...newlyImportedMySongs, ...mySongs]);
         }
 
         setIsImportingBatch(false);
         if (repertoireTab === 'zpevnik_plus') {
           loadSongsPlus();
+        } else if (repertoireTab === 'my_songbook') {
+          loadMySongs();
         } else {
           loadSongs();
         }
