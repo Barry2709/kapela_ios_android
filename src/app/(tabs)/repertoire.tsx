@@ -637,27 +637,35 @@ export default function RepertoireScreen() {
   };
 
   const handleClearAllSongs = () => {
+    const isMy = (repertoireTab as string) === 'my_songbook';
     const isPlus = repertoireTab === 'zpevnik_plus';
+
     Alert.alert(
-      isPlus ? t('repertoire.alert.deleteAllPlusTitle') : t('repertoire.alert.deleteAllTitle'),
-      isPlus ? t('repertoire.alert.deleteAllPlusMsg') : t('repertoire.alert.deleteAllMsg'),
+      isMy ? 'Smazat celý Můj zpěvník' : (isPlus ? t('repertoire.alert.deleteAllPlusTitle') : t('repertoire.alert.deleteAllTitle')),
+      isMy ? 'Opravdu chcete smazat VŠECHNY své osobní skladby z Mého zpěvníku?' : (isPlus ? t('repertoire.alert.deleteAllPlusMsg') : t('repertoire.alert.deleteAllMsg')),
       [
-      { text: t('home.misc.cancel'), style: "cancel" },
-      {
-        text: t('repertoire.alert.deleteAllBtn'),
-        style: "destructive",
-        onPress: async () => {
-          if (!activeBand) return;
-          if (isPlus) {
-            await deleteAllSongsPlus();
-            loadSongsPlus();
-          } else {
-            await deleteAllSongs(activeBand.id);
-            loadSongs();
+        { text: t('home.misc.cancel'), style: "cancel" },
+        {
+          text: t('repertoire.alert.deleteAllBtn'),
+          style: "destructive",
+          onPress: async () => {
+            if (isMy) {
+              await saveMySongsToDisk([]);
+              return;
+            }
+
+            if (!activeBand) return;
+            if (isPlus) {
+              await deleteAllSongsPlus();
+              loadSongsPlus();
+            } else {
+              await deleteAllSongs(activeBand.id);
+              loadSongs();
+            }
           }
         }
-      }
-    ]);
+      ]
+    );
   };
 
   // Vyhledávání bez diakritiky
