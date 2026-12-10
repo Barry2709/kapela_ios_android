@@ -133,9 +133,9 @@ export default function RepertoireScreen() {
         setSongs(cleanedData);
       });
       return () => unsubscribe();
-    } else if (repertoireTab === 'zpevnik_plus') {
+    } else if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
       loadSongsPlus();
-    } else if (repertoireTab === 'my_songbook') {
+    } else if ((repertoireTab as string) === 'my_songbook') {
       loadMySongs();
     }
   }, [activeBand?.id, repertoireTab]);
@@ -260,7 +260,7 @@ export default function RepertoireScreen() {
     if (!activeBand) return;
     const newLive = song.isLive === false ? true : false;
 
-    if (repertoireTab === 'zpevnik_plus') {
+    if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
       setSongsPlus(prev => prev.map(s => s.id === song.id ? { ...s, isLive: newLive } : s));
       try {
         await updateSongPlus(song.id, { isLive: newLive });
@@ -282,7 +282,7 @@ export default function RepertoireScreen() {
     if (!activeBand) return;
     const newPref = !song.isPreferred;
 
-    if (repertoireTab === 'zpevnik_plus') {
+    if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
       setSongsPlus(prev => prev.map(s => s.id === song.id ? { ...s, isPreferred: newPref } : s));
       try {
         await updateSongPlus(song.id, { isPreferred: newPref });
@@ -320,7 +320,7 @@ export default function RepertoireScreen() {
         )
       : [...currentSingers, displayName];
 
-    if (repertoireTab === 'zpevnik_plus') {
+    if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
       setSongsPlus(prev => prev.map(s => s.id === song.id ? { ...s, singers: newSingers } : s));
       try {
         await updateSongPlus(song.id, { singers: newSingers });
@@ -470,7 +470,7 @@ export default function RepertoireScreen() {
           setImportProgress({ current: i + 1, total: preparedItems.length });
           const item = preparedItems[i];
 
-          if (repertoireTab === 'my_songbook') {
+          if ((repertoireTab as string) === 'my_songbook') {
             const newSongObj: Song = {
               id: `my_song_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
               bandId: activeBand?.id || 'local_user',
@@ -484,7 +484,7 @@ export default function RepertoireScreen() {
               createdAt: Date.now(),
             };
             newlyImportedMySongs.push(newSongObj);
-          } else if (repertoireTab === 'zpevnik_plus') {
+          } else if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
             const newSongData = {
               bandId: activeBand?.id || 'global_zpevnik_plus',
               title: item.title,
@@ -513,14 +513,14 @@ export default function RepertoireScreen() {
           }
         }
 
-        if (repertoireTab === 'my_songbook' && newlyImportedMySongs.length > 0) {
+        if ((repertoireTab as string) === 'my_songbook' && newlyImportedMySongs.length > 0) {
           await saveMySongsToDisk([...newlyImportedMySongs, ...mySongs]);
         }
 
         setIsImportingBatch(false);
-        if (repertoireTab === 'zpevnik_plus') {
+        if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
           loadSongsPlus();
-        } else if (repertoireTab === 'my_songbook') {
+        } else if ((repertoireTab as string) === 'my_songbook') {
           loadMySongs();
         } else {
           loadSongs();
@@ -554,7 +554,7 @@ export default function RepertoireScreen() {
 
   const handleSaveSongUpdate = async (songData: Omit<Song, 'id'>) => {
     try {
-      if (repertoireTab === 'my_songbook') {
+      if ((repertoireTab as string) === 'my_songbook') {
         if (editingSong) {
           const updated = mySongs.map(s => s.id === editingSong.id ? { ...s, ...songData } : s);
           await saveMySongsToDisk(updated);
@@ -576,13 +576,13 @@ export default function RepertoireScreen() {
       if (!activeBand) return;
 
       if (editingSong) {
-        if (repertoireTab === 'zpevnik_plus') {
+        if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
           await updateSongPlus(editingSong.id, songData);
         } else {
           await updateSong(activeBand.id, editingSong.id, songData);
         }
       } else {
-        if (repertoireTab === 'zpevnik_plus') {
+        if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
           await addSongPlus({
             ...songData,
             bandId: activeBand.id,
@@ -596,7 +596,7 @@ export default function RepertoireScreen() {
       }
       setShowEditSongModal(false);
       setEditingSong(null);
-      if (repertoireTab === 'zpevnik_plus') {
+      if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
         loadSongsPlus();
       } else {
         loadSongs();
@@ -613,7 +613,7 @@ export default function RepertoireScreen() {
         text: t('events.alert.delete'),
         style: "destructive",
         onPress: async () => {
-          if (repertoireTab === 'my_songbook') {
+          if ((repertoireTab as string) === 'my_songbook') {
             const filtered = mySongs.filter(s => s.id !== songId);
             await saveMySongsToDisk(filtered);
             setShowEditSongModal(false);
@@ -622,7 +622,7 @@ export default function RepertoireScreen() {
           }
 
           if (!activeBand) return;
-          if (repertoireTab === 'zpevnik_plus') {
+          if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
             await deleteSongPlus(songId);
             loadSongsPlus();
           } else {
@@ -666,12 +666,12 @@ export default function RepertoireScreen() {
   };
 
   const processSongsForView = (songList: Song[]) => {
-    if (repertoireTab === 'my_songbook') {
+    if ((repertoireTab as string) === 'my_songbook') {
       return songList.filter(song => song.isPreferred === true);
     }
 
     return songList.filter(song => {
-      if (repertoireTab === 'zpevnik_plus') {
+      if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
         if (filterMode === 1 && song.isPreferred !== true) return false; // Oblíbené (pouze s isPreferred: true)
         if (filterMode === 2 && song.isPreferred === true) return false; // Ostatní
       } else {
@@ -693,7 +693,7 @@ export default function RepertoireScreen() {
     });
   };
 
-  const activeSongList = repertoireTab === 'zpevnik_plus' ? songsPlus : (repertoireTab === 'my_songbook' ? mySongs : songs);
+  const activeSongList = repertoireTab === 'zpevnik_plus' ? songsPlus : ((repertoireTab as string) === 'my_songbook' ? mySongs : songs);
 
   const liveCount = repertoireTab === 'zpevnik_plus'
     ? activeSongList.filter(s => s.isPreferred === true).length
@@ -738,7 +738,7 @@ export default function RepertoireScreen() {
           }}
         >
           {/* SEKCE NAŠE PÍSNĚ A ZPĚVNÍK + */}
-          {(repertoireTab === 'nase_pisne' || repertoireTab === 'zpevnik_plus' || repertoireTab === 'my_songbook') && (
+          {(repertoireTab === 'nase_pisne' || repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') && (
             <View style={styles.sectionContainer}>
               {/* Hlavička s tlačítky pro Obnovení, Rychlou editaci, Smazání všech a Přidání */}
               <View style={styles.sectionHeader}>
@@ -751,7 +751,7 @@ export default function RepertoireScreen() {
                   <Pressable
                     style={[styles.circleAddBtn, { backgroundColor: 'rgba(150,150,150,0.2)' }]}
                     onPress={() => {
-                      if (repertoireTab === 'zpevnik_plus') {
+                      if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
                         loadSongsPlus();
                       } else {
                         loadSongs();
@@ -783,7 +783,7 @@ export default function RepertoireScreen() {
                   )}
 
                   {/* Tlačítko Smazat vše (s vyžadováním potvrzení) */}
-                  {(activeRoleView !== 'fan' || repertoireTab === 'my_songbook') && activeSongList.length > 0 && (
+                  {(activeRoleView !== 'fan' || (repertoireTab as string) === 'my_songbook') && activeSongList.length > 0 && (
                     <Pressable
                       style={[styles.circleAddBtn, { backgroundColor: 'rgba(233,30,99,0.15)' }]}
                       onPress={handleClearAllSongs}
@@ -793,7 +793,7 @@ export default function RepertoireScreen() {
                   )}
 
                   {/* PŮVODNÍ TLAČÍTKO + PRO JEDNOTLIVÉ PŘIDÁNÍ */}
-                  {(activeRoleView !== 'fan' || repertoireTab === 'my_songbook') && (
+                  {(activeRoleView !== 'fan' || (repertoireTab as string) === 'my_songbook') && (
                     <Pressable
                       style={[styles.circleAddBtn, { backgroundColor: theme.text }]}
                       onPress={() => setShowSourcePickerModal(true)}
@@ -1033,7 +1033,7 @@ export default function RepertoireScreen() {
                       </View>
 
                       {/* Ikonka tužky pro plnou úpravu formuláře */}
-                      {(activeRoleView !== 'fan' || repertoireTab === 'my_songbook') && (
+                      {(activeRoleView !== 'fan' || (repertoireTab as string) === 'my_songbook') && (
                         <Pressable onPress={() => openEditSong(song)} style={{ padding: 6 }} hitSlop={6}>
                           <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} size={20} tintColor={theme.textSecondary} />
                         </Pressable>
