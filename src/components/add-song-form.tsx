@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, StyleSheet, TextInput, ScrollView, Pressable, Alert, Platform, Modal, Switch } from 'react-native';
+import { View, StyleSheet, TextInput, ScrollView, Pressable, Alert, Platform, Modal, Switch, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -458,7 +458,13 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
         {Platform.OS === 'android' ? (
           <Pressable
             style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
-            onPress={() => handlePickDocument('gdrive')}
+            onPress={async () => {
+              try {
+                await Linking.openURL('https://drive.google.com');
+              } catch (e) {
+                handlePickDocument('gdrive');
+              }
+            }}
           >
             <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={16} tintColor="#2196f3" />
             <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileGDrive')}</ThemedText>
