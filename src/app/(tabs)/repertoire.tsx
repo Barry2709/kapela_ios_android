@@ -770,7 +770,7 @@ export default function RepertoireScreen() {
                   )}
 
                   {/* PŮVODNÍ TLAČÍTKO + PRO JEDNOTLIVÉ PŘIDÁNÍ */}
-                  {activeRoleView !== 'fan' && (
+                  {(activeRoleView !== 'fan' || repertoireTab === 'my_songbook') && (
                     <Pressable
                       style={[styles.circleAddBtn, { backgroundColor: theme.text }]}
                       onPress={() => setShowSourcePickerModal(true)}
@@ -1010,7 +1010,7 @@ export default function RepertoireScreen() {
                       </View>
 
                       {/* Ikonka tužky pro plnou úpravu formuláře */}
-                      {activeRoleView !== 'fan' && (
+                      {(activeRoleView !== 'fan' || repertoireTab === 'my_songbook') && (
                         <Pressable onPress={() => openEditSong(song)} style={{ padding: 6 }} hitSlop={6}>
                           <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} size={20} tintColor={theme.textSecondary} />
                         </Pressable>
