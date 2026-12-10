@@ -674,9 +674,7 @@ export default function RepertoireScreen() {
   };
 
   const processSongsForView = (songList: Song[]) => {
-    if ((repertoireTab as string) === 'my_songbook') {
-      return songList.filter(song => song.isPreferred === true);
-    }
+    
 
     return songList.filter(song => {
       if (repertoireTab === 'zpevnik_plus' || (repertoireTab as string) === 'my_songbook') {
