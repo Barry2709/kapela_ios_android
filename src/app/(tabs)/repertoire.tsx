@@ -51,6 +51,7 @@ export default function RepertoireScreen() {
   const [visibleSongsCount, setVisibleSongsCount] = useState<number>(15);
   const [initialSyncMessage, setInitialSyncMessage] = useState<string | null>(null);
   const [songsPlus, setSongsPlus] = useState<Song[]>([]);
+  const [mySongs, setMySongs] = useState<Song[]>([]);
   const [bandMembers, setBandMembers] = useState<BandMember[]>([]);
   const [isQuickEditMode, setIsQuickEditMode] = useState(false);
   const [showSourcePickerModal, setShowSourcePickerModal] = useState(false);
@@ -616,7 +617,7 @@ export default function RepertoireScreen() {
     });
   };
 
-  const activeSongList = repertoireTab === 'zpevnik_plus' ? songsPlus : songs;
+  const activeSongList = repertoireTab === 'zpevnik_plus' ? songsPlus : (repertoireTab === 'my_songbook' ? mySongs : songs);
 
   const liveCount = repertoireTab === 'zpevnik_plus'
     ? activeSongList.filter(s => s.isPreferred === true).length
