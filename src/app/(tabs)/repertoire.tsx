@@ -1103,22 +1103,23 @@ export default function RepertoireScreen() {
             setShowLyricsViewerModal(false);
           }}
           onUpdateSong={async (songId, updates) => {
-            if ((repertoireTab as string) === 'my_songbook' || songId.startsWith('my_song_')) {
+            const existsInMySongs = mySongs.some(s => s.id === songId);
+            if (existsInMySongs || (repertoireTab as string) === 'my_songbook' || songId.startsWith('my_song_')) {
               const updatedMySongs = mySongs.map(s => s.id === songId ? { ...s, ...updates } : s);
               setMySongs(updatedMySongs);
               await saveMySongsToDisk(updatedMySongs);
-              return;
+              if ((repertoireTab as string) === 'my_songbook') return;
             }
 
             if (repertoireTab === 'zpevnik_plus') {
               setSongsPlus(prev => prev.map(s => s.id === songId ? { ...s, ...updates } : s));
-              await updateSongPlus(songId, updates);
+              try { await updateSongPlus(songId, updates); } catch(e){}
               return;
             }
 
             if (activeBand) {
               setSongs(prev => prev.map(s => s.id === songId ? { ...s, ...updates } : s));
-              await updateSong(activeBand.id, songId, updates);
+              try { await updateSong(activeBand.id, songId, updates); } catch(e){}
             }
           }}
         />
