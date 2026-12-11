@@ -302,7 +302,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
         if (!prev || prev.length === 0) return initialSongs;
         return initialSongs.map(fresh => {
           const existing = prev.find(p => p.id === fresh.id);
-          if (existing && existing.lyrics && existing.lyrics !== fresh.lyrics && (fresh.id.startsWith('my_song_') || isMySongbook)) {
+          if (existing && existing.lyrics && existing.lyrics !== fresh.lyrics) {
             return { ...fresh, lyrics: existing.lyrics };
           }
           return fresh;
