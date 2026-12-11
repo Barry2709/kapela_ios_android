@@ -1328,33 +1328,35 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
         {/* Horní lišta - Live tlačítko/kolečko, Název skladby, Upravit a Zavření */}
         <View style={[styles.topBar, { borderBottomColor: 'rgba(150,150,150,0.2)' }]}>
           <View style={{ flex: 1, marginRight: Spacing.two, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Pressable
-              style={[
-                styles.liveCircleBtn,
-                { backgroundColor: isLiveActive ? '#f44336' : 'rgba(150,150,150,0.25)' }
-              ]}
-              onPress={async () => {
-                if (activeRoleView === 'admin' && activeBand?.id && currentSong) {
-                  if (isLiveActive) {
-                    await liveSyncService.endLiveSession(activeBand.id);
-                  } else {
-                    await liveSyncService.broadcastSongChange(
-                      activeBand.id,
-                      currentUser?.uid || 'admin',
-                      currentUser?.displayName || t('onboarding.defaultAdminName'),
-                      currentSong.id,
-                      transpose
-                    );
+            {!currentSong?.id?.startsWith('my_song_') && currentSong?.bandId !== 'local_user' && (
+              <Pressable
+                style={[
+                  styles.liveCircleBtn,
+                  { backgroundColor: isLiveActive ? '#f44336' : 'rgba(150,150,150,0.25)' }
+                ]}
+                onPress={async () => {
+                  if (activeRoleView === 'admin' && activeBand?.id && currentSong) {
+                    if (isLiveActive) {
+                      await liveSyncService.endLiveSession(activeBand.id);
+                    } else {
+                      await liveSyncService.broadcastSongChange(
+                        activeBand.id,
+                        currentUser?.uid || 'admin',
+                        currentUser?.displayName || t('onboarding.defaultAdminName'),
+                        currentSong.id,
+                        transpose
+                      );
+                    }
                   }
-                }
-              }}
-              hitSlop={6}
-            >
-              <View style={[styles.liveDot, { backgroundColor: isLiveActive ? '#fff' : '#888' }]} />
-              <ThemedText style={{ color: isLiveActive ? '#fff' : effectiveTextColor, fontSize: 10, fontWeight: 'bold' }}>
-                LIVE
-              </ThemedText>
-            </Pressable>
+                }}
+                hitSlop={6}
+              >
+                <View style={[styles.liveDot, { backgroundColor: isLiveActive ? '#fff' : '#888' }]} />
+                <ThemedText style={{ color: isLiveActive ? '#fff' : effectiveTextColor, fontSize: 10, fontWeight: 'bold' }}>
+                  LIVE
+                </ThemedText>
+              </Pressable>
+            )}
 
             <ThemedText
               type="subtitle"
