@@ -307,7 +307,10 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
   // Automatické kešování textu pro 100% offline režim
   useEffect(() => {
     if (currentSong?.id && currentSong?.lyrics) {
-      saveOfflineLyrics(currentSong.id, currentSong.lyrics);
+      const timer = setTimeout(() => {
+        saveOfflineLyrics(currentSong.id, currentSong.lyrics || '');
+      }, 500);
+      return () => clearTimeout(timer);
     } else if (currentSong?.id && !currentSong?.lyrics) {
       getOfflineLyrics(currentSong.id).then(cached => {
         if (cached) {

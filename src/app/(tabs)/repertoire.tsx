@@ -827,61 +827,63 @@ export default function RepertoireScreen() {
                 )}
               </View>
 
-              {/* Filtrovací štítky: Vše / Hrajeme / Nehrajeme nebo Oblíbené */}
-              <View style={styles.filterRow}>
-                {repertoireTab === 'zpevnik_plus' ? [
-                  { mode: 0, label: `${t('repertoire.filter.all')} (${activeSongList.length})` },
-                  { mode: 1, label: `${t('repertoire.filter.favorite')} (${liveCount})` },
-                ].map(item => {
-                  const isActive = filterMode === item.mode;
-                  return (
-                    <Pressable
-                      key={item.mode}
-                      style={[
-                        styles.filterChip,
-                        {
-                          backgroundColor: isActive ? '#e91e63' : 'rgba(200,200,200,0.18)',
-                          borderColor: isActive ? '#e91e63' : 'rgba(200,200,200,0.3)',
-                        }
-                      ]}
-                      onPress={() => setFilterMode(item.mode)}
-                    >
-                      <ThemedText
-                        type="smallBold"
-                        style={{ color: isActive ? '#fff' : theme.text, fontSize: 11 }}
+              {/* Filtrovací štítky: Vše / Hrajeme / Nehrajeme nebo Oblíbené (Skryto pro Můj zpěvník) */}
+              {(repertoireTab as string) !== 'my_songbook' && (
+                <View style={styles.filterRow}>
+                  {repertoireTab === 'zpevnik_plus' ? [
+                    { mode: 0, label: `${t('repertoire.filter.all')} (${activeSongList.length})` },
+                    { mode: 1, label: `${t('repertoire.filter.favorite')} (${liveCount})` },
+                  ].map(item => {
+                    const isActive = filterMode === item.mode;
+                    return (
+                      <Pressable
+                        key={item.mode}
+                        style={[
+                          styles.filterChip,
+                          {
+                            backgroundColor: isActive ? '#e91e63' : 'rgba(200,200,200,0.18)',
+                            borderColor: isActive ? '#e91e63' : 'rgba(200,200,200,0.3)',
+                          }
+                        ]}
+                        onPress={() => setFilterMode(item.mode)}
                       >
-                        {item.label}
-                      </ThemedText>
-                    </Pressable>
-                  );
-                }) : [
-                  { mode: 0, label: `${t('repertoire.filter.all')} (${activeSongList.length})` },
-                  { mode: 1, label: `${t('repertoire.filter.wePlay')} (${liveCount})` },
-                  { mode: 2, label: `${t('repertoire.filter.weDontPlay')} (${notLiveCount})` },
-                ].map(item => {
-                  const isActive = filterMode === item.mode;
-                  return (
-                    <Pressable
-                      key={item.mode}
-                      style={[
-                        styles.filterChip,
-                        {
-                          backgroundColor: isActive ? '#4caf50' : 'rgba(200,200,200,0.18)',
-                          borderColor: isActive ? '#4caf50' : 'rgba(200,200,200,0.3)',
-                        }
-                      ]}
-                      onPress={() => setFilterMode(item.mode)}
-                    >
-                      <ThemedText
-                        type="smallBold"
-                        style={{ color: isActive ? '#fff' : theme.text, fontSize: 11 }}
+                        <ThemedText
+                          type="smallBold"
+                          style={{ color: isActive ? '#fff' : theme.text, fontSize: 11 }}
+                        >
+                          {item.label}
+                        </ThemedText>
+                      </Pressable>
+                    );
+                  }) : [
+                    { mode: 0, label: `${t('repertoire.filter.all')} (${activeSongList.length})` },
+                    { mode: 1, label: `${t('repertoire.filter.wePlay')} (${liveCount})` },
+                    { mode: 2, label: `${t('repertoire.filter.weDontPlay')} (${notLiveCount})` },
+                  ].map(item => {
+                    const isActive = filterMode === item.mode;
+                    return (
+                      <Pressable
+                        key={item.mode}
+                        style={[
+                          styles.filterChip,
+                          {
+                            backgroundColor: isActive ? '#4caf50' : 'rgba(200,200,200,0.18)',
+                            borderColor: isActive ? '#4caf50' : 'rgba(200,200,200,0.3)',
+                          }
+                        ]}
+                        onPress={() => setFilterMode(item.mode)}
                       >
-                        {item.label}
-                      </ThemedText>
-                    </Pressable>
-                  );
-                })}
-              </View>
+                        <ThemedText
+                          type="smallBold"
+                          style={{ color: isActive ? '#fff' : theme.text, fontSize: 11 }}
+                        >
+                          {item.label}
+                        </ThemedText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
 
               {/* Seznam skladeb s Rychlou editací */}
               <View style={styles.list}>
