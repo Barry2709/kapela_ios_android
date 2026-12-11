@@ -1102,9 +1102,22 @@ export default function RepertoireScreen() {
             setShowLyricsViewerModal(false);
           }}
           onUpdateSong={async (songId, updates) => {
-            if (!activeBand) return;
-            await updateSong(activeBand.id, songId, updates);
-            loadSongs();
+            if ((repertoireTab as string) === 'my_songbook' || songId.startsWith('my_song_')) {
+              const updatedMySongs = mySongs.map(s => s.id === songId ? { ...s, ...updates } : s);
+              await saveMySongsToDisk(updatedMySongs);
+              return;
+            }
+
+            if (repertoireTab === 'zpevnik_plus') {
+              await updateSongPlus(songId, updates);
+              loadSongsPlus();
+              return;
+            }
+
+            if (activeBand) {
+              await updateSong(activeBand.id, songId, updates);
+              loadSongs();
+            }
           }}
         />
       </Modal>
