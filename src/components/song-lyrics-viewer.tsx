@@ -402,7 +402,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
 
   // Reálná synchronizace písně (při úpravě textu nebo Admin poznámek na Firebase se ihned překreslí)
   useEffect(() => {
-    if (!activeBand?.id || !currentSong?.id) return;
+    if (!activeBand?.id || !currentSong?.id || currentSong.id.startsWith('my_song_') || currentSong.bandId === 'local_user') return;
 
     const unsubscribe = subscribeToSong(activeBand.id, currentSong.id, (freshSong) => {
       if (freshSong) {
@@ -832,7 +832,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
 
   // Uložení celostránkových úprav textu (pouze 1 synchronní zápis pro zamezení souběhu)
   const handleSaveLyricsDirectly = async () => {
-    if (!currentSong || !activeBand) return;
+    if (!currentSong) return;
 
     const newLyrics = editingLyricsText.trim();
     const updatedSong: Song = {
@@ -843,14 +843,17 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
     setSongsList(prev => prev.map(s => s.id === currentSong.id ? updatedSong : s));
     setShowLyricsEditorModal(false);
 
+    // Okamžitý trvalý zápis na disk mobilu (100% offline)
+    await saveOfflineLyrics(currentSong.id, newLyrics);
+
     try {
       if (onUpdateSong) {
         await onUpdateSong(currentSong.id, { lyrics: newLyrics });
-      } else {
+      } else if (activeBand && !currentSong.id.startsWith('my_song_')) {
         await updateSong(activeBand.id, currentSong.id, { lyrics: newLyrics });
       }
     } catch (e) {
-      console.error("Chyba při ukládání textu na Firebase:", e);
+      console.error("Chyba při ukládání textu:", e);
     }
   };
 
