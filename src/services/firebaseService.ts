@@ -1477,6 +1477,11 @@ export const fetchSongTextFromStorage = async (
   bandId: string,
   song: Song
 ): Promise<{ text: string; isOffline: boolean }> => {
+  // NIKDY nestahovat soubory z cloudu pro Můj zpěvník / lokální písně!
+  if (song.id?.startsWith('my_song_') || song.bandId === 'local_user' || bandId === 'local_user') {
+    return { text: fixCzechDiacritics(song.lyrics || ''), isOffline: false };
+  }
+
   let isOffline = false;
 
   try {

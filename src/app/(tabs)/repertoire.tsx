@@ -1105,7 +1105,7 @@ export default function RepertoireScreen() {
           onUpdateSong={async (songId, updates) => {
             const existsInMySongs = mySongs.some(s => s.id === songId);
             if (existsInMySongs || (repertoireTab as string) === 'my_songbook' || songId.startsWith('my_song_')) {
-              const updatedMySongs = mySongs.map(s => s.id === songId ? { ...s, ...updates } : s);
+              const updatedMySongs = mySongs.map(s => s.id === songId ? { ...s, ...updates, fileUri: '' } : s);
               setMySongs(updatedMySongs);
               await saveMySongsToDisk(updatedMySongs);
               if ((repertoireTab as string) === 'my_songbook') return;
