@@ -1591,8 +1591,8 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
             </View>
           )}
 
-          {/* 9. Tlačítko Upravit text (Tužka) */}
-          {activeRoleView !== 'fan' && (
+          {/* 9. Tlačítko Upravit text (Tužka) - Povoleno i pro Můj zpěvník */}
+          {(activeRoleView !== 'fan' || currentSong?.id?.startsWith('my_song_') || currentSong?.bandId === 'local_user') && (
             <Pressable style={styles.smallCtrlBtn} onPress={openDirectLyricsEditor}>
               <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} size={18} tintColor={effectiveTextColor} />
             </Pressable>
