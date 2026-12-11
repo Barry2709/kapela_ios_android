@@ -1092,6 +1092,7 @@ export default function RepertoireScreen() {
       {/* Full-screen prohlížeč textu a akordů (Lyrics Viewer z Naplech Koncerty) */}
       <Modal visible={showLyricsViewerModal} animationType="slide" presentationStyle="fullScreen">
         <SongLyricsViewer
+          isMySongbook={(repertoireTab as string) === 'my_songbook'}
           songs={filteredSongs}
           initialIndex={selectedLyricsIndex}
           onClose={async () => {

@@ -20,6 +20,7 @@ import { liveSyncService } from '@/services/liveSyncService';
 import { FloatingNoteItem } from './floating-note-item';
 
 interface Props {
+  isMySongbook?: boolean;
   songs: Song[];
   initialIndex: number;
   onClose: () => void;
@@ -146,7 +147,7 @@ function ClassicMetronomeIcon({ size = 20, color = '#ffffff' }: { size?: number;
   );
 }
 
-export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, onUpdateSong }: Props) {
+export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, onUpdateSong, isMySongbook }: Props) {
   useKeepAwake(); // Zamezí zhasnutí nebo zamčení displeje po dobu otevřeného prohlížeče
   const theme = useTheme();
   const { t } = useTranslation();
@@ -402,7 +403,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
 
   // Reálná synchronizace písně (při úpravě textu nebo Admin poznámek na Firebase se ihned překreslí)
   useEffect(() => {
-    if (!activeBand?.id || !currentSong?.id || currentSong.id.startsWith('my_song_') || currentSong.bandId === 'local_user') return;
+    if (!activeBand?.id || !currentSong?.id || isMySongbook || currentSong.id.startsWith('my_song_') || currentSong.bandId === 'local_user') return;
 
     const unsubscribe = subscribeToSong(activeBand.id, currentSong.id, (freshSong) => {
       if (freshSong) {
