@@ -300,6 +300,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
     if (initialSongs && initialSongs.length > 0) {
       setSongsList(prev => {
         if (!prev || prev.length === 0) return initialSongs;
+        if (isMySongbook) return prev;
         return initialSongs.map(fresh => {
           const existing = prev.find(p => p.id === fresh.id);
           if (existing && existing.lyrics && existing.lyrics !== fresh.lyrics) {
@@ -309,7 +310,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
         });
       });
     }
-  }, [initialSongs]);
+  }, [initialSongs, isMySongbook]);
 
 
 
