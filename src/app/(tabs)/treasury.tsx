@@ -626,9 +626,7 @@ export default function TreasuryScreen() {
           {/* AKCE A: ZOBRAZENÍ FORMULÁŘE (Pokud uživatel klikl na Příjem / Výdej dole) */}
           {activeFormType !== null ? (
             <ThemedView type="backgroundElement" style={styles.formCard}>
-              <ThemedText type="subtitle" style={{ textAlign: 'center', marginBottom: Spacing.four }}>
-                {activeFormType === 'in' ? t('treasury.form.addIncomeTitle') : t('treasury.form.addExpenseTitle')}
-              </ThemedText>
+              
 
               {/* Částka */}
               <ThemedText type="smallBold">{t('treasury.form.amountLabel')}</ThemedText>
