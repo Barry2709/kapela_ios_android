@@ -1633,26 +1633,30 @@ export const updateSong = async (bandId: string, songId: string, updates: Partia
     updates.title = capitalizeFirstLetter(updates.title);
   }
 
-  const cleanUpdates = sanitizeFirestoreData({ ...updates });
+  const docRef = doc(db, BANDS_COLLECTION, bandId, 'songs', songId);
+  const docSnap = await getDoc(docRef);
+  const existingSong = docSnap.exists() ? (docSnap.data() as Song) : null;
 
-  // Pokud se upravuje text nebo název písně, nahrajeme novou verzi do Firebase Storage!
-  if (updates.lyrics !== undefined || updates.title !== undefined) {
+  const titleToUse = updates.title || existingSong?.title || 'pisen';
+  const lyricsToUse = updates.lyrics !== undefined ? updates.lyrics : (existingSong?.lyrics || '');
+  const fileNameToUse = updates.fileName || existingSong?.fileName || getSongStorageFilename(titleToUse);
+
+  const cleanUpdates = sanitizeFirestoreData({
+    ...updates,
+    title: titleToUse,
+    lyrics: lyricsToUse,
+    fileName: fileNameToUse,
+    updatedAt: Date.now(),
+  });
+
+  if (lyricsToUse || titleToUse) {
     try {
-      const docRef = doc(db, BANDS_COLLECTION, bandId, 'songs', songId);
-      const docSnap = await getDoc(docRef);
-      const existingSong = docSnap.exists() ? (docSnap.data() as Song) : null;
-
-      const titleToUse = updates.title || existingSong?.title || 'pisen';
-      const lyricsToUse = updates.lyrics !== undefined ? updates.lyrics : (existingSong?.lyrics || '');
-      const fileNameToUse = updates.fileName || existingSong?.fileName;
-
       const storageResult = await uploadSongTextToStorage(
         bandId,
         titleToUse,
         lyricsToUse,
         fileNameToUse
       );
-
       cleanUpdates.fileUri = storageResult.storageUrl;
       cleanUpdates.fileName = storageResult.storageFilename;
     } catch (err) {
@@ -1660,7 +1664,6 @@ export const updateSong = async (bandId: string, songId: string, updates: Partia
     }
   }
 
-  const docRef = doc(db, BANDS_COLLECTION, bandId, 'songs', songId);
   await setDoc(docRef, cleanUpdates, { merge: true });
 };
 
