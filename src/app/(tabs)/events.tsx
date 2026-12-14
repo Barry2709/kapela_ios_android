@@ -1496,11 +1496,7 @@ const handleSaveAbsence = async (absenceData: Omit<Absence, 'id'>) => {
           {/* SEKCE AKCE (SLOUČENÉ KONCERTY A ZKOUŠKY) */}
           {isAkceTab && (
             <View style={styles.sectionContainer}>
-              <View style={styles.sectionHeader}>
-                <ThemedText type="subtitle" style={{ fontSize: 16, fontWeight: 'bold', flex: 1, marginRight: 8 }} numberOfLines={1}>
-                  {t('events.title.eventsRehearsals')}
-                </ThemedText>
-
+              <View style={[styles.sectionHeader, { justifyContent: 'flex-end' }]}>
                 <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
                   <Pressable
                     style={[styles.addBtn, { backgroundColor: '#e91e63', paddingHorizontal: 10, paddingVertical: 6 }]}
@@ -1624,8 +1620,7 @@ const handleSaveAbsence = async (absenceData: Omit<Absence, 'id'>) => {
           {/* SEKCE POPTÁVKY */}
           {eventsTab === 'poptavky' && (
             <View style={styles.sectionContainer}>
-              <View style={styles.sectionHeader}>
-                <ThemedText type="subtitle" style={{ fontSize: 18 }}>{t('events.title.inquiries')}</ThemedText>
+              <View style={[styles.sectionHeader, { justifyContent: 'flex-end' }]}>
                 <Pressable
                   style={[styles.addBtn, { backgroundColor: '#2196f3' }]}
                   onPress={() => setShowAddInquiryModal(true)}
@@ -1705,8 +1700,7 @@ const handleSaveAbsence = async (absenceData: Omit<Absence, 'id'>) => {
           {/* SEKCE ABSENCE */}
           {eventsTab === 'absence' && (
             <View style={styles.sectionContainer}>
-              <View style={styles.sectionHeader}>
-                <ThemedText type="subtitle" style={{ fontSize: 18 }}>{t('events.title.absences')}</ThemedText>
+              <View style={[styles.sectionHeader, { justifyContent: 'flex-end' }]}>
                 <Pressable
                   style={[styles.addBtn, { backgroundColor: '#2196f3' }]}
                   onPress={() => setShowAddAbsenceModal(true)}
