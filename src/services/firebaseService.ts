@@ -1477,9 +1477,14 @@ export const fetchSongTextFromStorage = async (
   bandId: string,
   song: Song
 ): Promise<{ text: string; isOffline: boolean }> => {
-  // NIKDY nestahovat soubory z cloudu pro Můj zpěvník / lokální písně!
+  // 1. NIKDY nestahovat soubory z cloudu pro Můj zpěvník / lokální písně!
   if (song.id?.startsWith('my_song_') || song.bandId === 'local_user' || bandId === 'local_user') {
     return { text: fixCzechDiacritics(song.lyrics || ''), isOffline: false };
+  }
+
+  // 2. Pokud písnička již má v databázi uložený nový text (lyrics), vrátit ho ihned bez zbytečného stahování!
+  if (song.lyrics && song.lyrics.trim().length > 0) {
+    return { text: fixCzechDiacritics(song.lyrics), isOffline: false };
   }
 
   let isOffline = false;
@@ -1502,13 +1507,29 @@ export const fetchSongTextFromStorage = async (
 
     if (song.title) {
       const storageFilename = getSongStorageFilename(song.title, song.fileName);
+      const pathBand = (bandId && bandId !== 'global_zpevnik_plus') ? `${BANDS_COLLECTION}/${bandId}/songs/${storageFilename}` : null;
       const pathPlus = `Zpevnik_plus/${storageFilename}`;
-      const pathLegacyPlus = `Zpevnik_plus/${storageFilename}`;
-      const pathBand = bandId ? `${BANDS_COLLECTION}/${bandId}/songs/${storageFilename}` : pathPlus;
 
-      // Zkustit nejprve globální složku Zpevnik_plus_kapela
-      const storageRef = ref(storage, pathPlus);
+      // PRO NAŠE PÍSNĚ: Zkusit NEJPRVE složku konkrétní kapely, kde leží upravený soubor!
+      if (pathBand) {
+        try {
+          const bandStorageRef = ref(storage, pathBand);
+          const downloadUrl = await getDownloadURL(bandStorageRef);
+          if (downloadUrl) {
+            const resp = await fetch(downloadUrl);
+            if (resp.ok) {
+              const text = await resp.text();
+              if (text && text.trim().length > 0) {
+                return { text: fixCzechDiacritics(text), isOffline: false };
+              }
+            }
+          }
+        } catch (bandErr) {}
+      }
+
+      // Až poté zkusit globální složku Zpevnik_plus
       try {
+        const storageRef = ref(storage, pathPlus);
         const downloadUrl = await getDownloadURL(storageRef);
         if (downloadUrl) {
           const resp = await fetch(downloadUrl);
@@ -1520,42 +1541,6 @@ export const fetchSongTextFromStorage = async (
           }
         }
       } catch (plusErr) {}
-
-      // Zkusit starou legacy složku s 5000 soubory (Zpevnik_plus)
-      try {
-        const legacyRef = ref(storage, pathLegacyPlus);
-        const downloadUrl = await getDownloadURL(legacyRef);
-        if (downloadUrl) {
-          const resp = await fetch(downloadUrl);
-          if (resp.ok) {
-            const text = await resp.text();
-            if (text && text.trim().length > 0) {
-              return { text: fixCzechDiacritics(text), isOffline: false };
-            }
-          }
-        }
-      } catch (legacyErr) {}
-
-      // Zkustit složku konkrétní kapely
-      const bandStorageRef = ref(storage, pathBand);
-      try {
-        const downloadUrl = await getDownloadURL(bandStorageRef);
-        if (downloadUrl) {
-          const resp = await fetch(downloadUrl);
-          if (resp.ok) {
-            const text = await resp.text();
-            if (text && text.trim().length > 0) {
-              return { text: fixCzechDiacritics(text), isOffline: false };
-            }
-          }
-        }
-      } catch (storageErr: any) {
-        if (storageErr?.code === 'storage/object-not-found' || storageErr?.message?.includes('object-not-found')) {
-          return { text: fixCzechDiacritics(song.lyrics || ''), isOffline: false };
-        }
-        console.log("Chyba při načítání ze Storage:", storageErr?.message || storageErr);
-        isOffline = true;
-      }
     }
   } catch (err) {
     console.log("Firebase Storage není dostupné / Offline, načítám z lokální paměti:", err);
