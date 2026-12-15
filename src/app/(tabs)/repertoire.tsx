@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef, memo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StyleSheet, View, ScrollView, Pressable, Modal, Alert, Platform, TextInput, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,6 +22,115 @@ import { AudioRecorder } from '@/components/audio-recorder';
 import defaultZpevnikPlusSongs from '../../assets/zpevnik_plus_default_index.json';
 import { fixCzechDiacritics, decodeBytesToCzechText, base64ToUint8Array, capitalizeFirstLetter, hasVocalsInProfile, getMemberDisplayName } from '@/utils/diacritics';
 import { useTranslation } from '@/utils/i18n';
+
+
+interface SongRowItemProps {
+  song: Song;
+  index: number;
+  repertoireTab: string;
+  isQuickEditMode: boolean;
+  activeRoleView: string;
+  theme: any;
+  onOpenViewer: (index: number) => void;
+  onToggleLive: (song: Song) => void;
+  onTogglePreferred: (song: Song) => void;
+  onEditSong: (song: Song) => void;
+}
+
+const SongRowItemMemo = memo(({
+  song,
+  index,
+  repertoireTab,
+  isQuickEditMode,
+  activeRoleView,
+  theme,
+  onOpenViewer,
+  onToggleLive,
+  onTogglePreferred,
+  onEditSong,
+}: SongRowItemProps) => {
+  return (
+    <Pressable onPress={() => onOpenViewer(index)}>
+      <ThemedView type="backgroundElement" style={styles.songRowCard}>
+        {repertoireTab === 'nase_pisne' && isQuickEditMode && (
+          <>
+            <Pressable style={{ paddingRight: 6, paddingVertical: 4 }} hitSlop={8} onPress={() => onToggleLive(song)}>
+              <SymbolView
+                name={{
+                  ios: song.isLive !== false ? 'star.fill' : 'star',
+                  android: song.isLive !== false ? 'star' : 'star_outline',
+                  web: song.isLive !== false ? 'star' : 'star_outline'
+                }}
+                size={20}
+                tintColor={song.isLive !== false ? '#2196f3' : 'rgba(150,150,150,0.4)'}
+              />
+            </Pressable>
+            <Pressable style={{ paddingRight: 8, paddingVertical: 4 }} hitSlop={8} onPress={() => onTogglePreferred(song)}>
+              <SymbolView
+                name={{
+                  ios: song.isPreferred ? 'heart.fill' : 'heart',
+                  android: song.isPreferred ? 'favorite' : 'favorite_border',
+                  web: song.isPreferred ? 'favorite' : 'favorite_border'
+                }}
+                size={20}
+                tintColor={song.isPreferred ? '#ffc107' : 'rgba(150,150,150,0.4)'}
+              />
+            </Pressable>
+          </>
+        )}
+
+        {repertoireTab === 'zpevnik_plus' && (
+          <Pressable style={{ paddingRight: 10, paddingVertical: 4 }} hitSlop={12} onPress={() => onTogglePreferred(song)}>
+            <SymbolView
+              name={{
+                ios: song.isPreferred ? 'heart.fill' : 'heart',
+                android: song.isPreferred ? 'favorite' : 'favorite',
+                web: song.isPreferred ? 'favorite' : 'favorite'
+              }}
+              size={24}
+              tintColor={song.isPreferred ? '#e91e63' : 'rgba(150,150,150,0.3)'}
+            />
+          </Pressable>
+        )}
+
+        <View style={{ flex: 1, marginRight: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <ThemedText
+              type="default"
+              style={{
+                fontWeight: 'bold',
+                fontSize: 16,
+                color: (repertoireTab === 'nase_pisne' && song.isLive === false) ? theme.textSecondary : theme.text,
+                opacity: (repertoireTab === 'nase_pisne' && song.isLive === false) ? 0.6 : 1.0,
+                textDecorationLine: 'none',
+              }}
+              numberOfLines={1}
+            >
+              {capitalizeFirstLetter(song.title)}
+            </ThemedText>
+
+            {repertoireTab === 'nase_pisne' && !isQuickEditMode && song.isPreferred && (
+              <SymbolView name={{ ios: 'heart.fill', android: 'favorite', web: 'favorite' }} size={14} tintColor="#ffc107" />
+            )}
+          </View>
+
+          {song.artist ? (
+            <ThemedText type="small" themeColor="textSecondary" style={{ fontSize: 12, marginTop: 1 }}>
+              {fixCzechDiacritics(song.artist)}
+            </ThemedText>
+          ) : null}
+        </View>
+
+        {(activeRoleView !== 'fan' || repertoireTab === 'my_songbook') && (
+          <Pressable onPress={() => onEditSong(song)} style={{ padding: 6 }} hitSlop={6}>
+            <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} size={20} tintColor={theme.textSecondary} />
+          </Pressable>
+        )}
+      </ThemedView>
+    </Pressable>
+  );
+});
+
 
 export default function RepertoireScreen() {
   const theme = useTheme();
