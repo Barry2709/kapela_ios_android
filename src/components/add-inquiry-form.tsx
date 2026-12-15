@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { View, StyleSheet, TextInput, ScrollView, Pressable, Alert, Platform } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 
@@ -68,8 +69,40 @@ export function AddInquiryForm({ existingEvents = [], onSave, onCancel }: Props)
     return `${hours}:${minutes}`;
   };
 
-  const handlePickerChange = () => {
-    setActivePicker(null);
+  const getPickerDate = (): Date => {
+    switch (activePicker) {
+      case 'date':
+        return dateObj;
+      case 'startTime':
+        return startTimeObj;
+      case 'endTime':
+        return endTimeObj;
+      default:
+        return new Date();
+    }
+  };
+
+  const getPickerMode = (): 'date' | 'time' => {
+    return activePicker === 'date' ? 'date' : 'time';
+  };
+
+  const handlePickerChange = (event: any, selectedDate?: Date) => {
+    if (Platform.OS === 'android') {
+      setActivePicker(null);
+    }
+    if (selectedDate) {
+      switch (activePicker) {
+        case 'date':
+          setDateObj(selectedDate);
+          break;
+        case 'startTime':
+          setStartTimeObj(selectedDate);
+          break;
+        case 'endTime':
+          setEndTimeObj(selectedDate);
+          break;
+      }
+    }
   };
 
   // Kontrola konfliktu na vybrané datum
@@ -261,6 +294,27 @@ export function AddInquiryForm({ existingEvents = [], onSave, onCancel }: Props)
             Na tento termín ({formattedSelectedDate}) již máme naplánovanou jinou akci ({conflictingEvent.title}). Zadejte poptávku a my se vám ozveme, zda je možné časově stíhat.
           </ThemedText>
         </View>
+      )}
+
+      {/* Zobrazení DateTimePickeru */}
+      {activePicker && (
+        <DateTimePicker
+          value={getPickerDate()}
+          mode={getPickerMode()}
+          is24Hour={true}
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={handlePickerChange}
+        />
+      )}
+
+      {/* IOS: tlačítko hotovo pro zavření pickeru */}
+      {Platform.OS === 'ios' && activePicker && (
+        <Pressable
+          style={{ alignSelf: 'flex-end', padding: 8, marginTop: -8 }}
+          onPress={() => setActivePicker(null)}
+        >
+          <ThemedText type="smallBold" style={{ color: '#2196f3' }}>Hotovo</ThemedText>
+        </Pressable>
       )}
 
       {/* Akční tlačítka */}
