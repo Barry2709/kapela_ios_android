@@ -102,6 +102,14 @@ export default function RepertoireScreen() {
 
   // Vyhledávání a filtry
   const [searchText, setSearchText] = useState('');
+  const [debouncedSearchText, setDebouncedSearchText] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [searchText]);
   const [filterMode, setFilterMode] = useState<number>(0); // 0 = Vše, 1 = Hrajeme, 2 = Nehrajeme
 
   // Full-screen prohlížeč textu a akordů
@@ -685,8 +693,8 @@ export default function RepertoireScreen() {
         if (filterMode === 2 && song.isLive !== false) return false; // Nehrajeme
       }
 
-      if (!searchText.trim()) return true;
-      const rawQuery = searchText.trim();
+      if (!debouncedSearchText.trim()) return true;
+      const rawQuery = debouncedSearchText.trim();
       const query = removeAccents(fixCzechDiacritics(rawQuery));
 
       const songTitleClean = fixCzechDiacritics(song.title);
@@ -709,7 +717,7 @@ export default function RepertoireScreen() {
 
   const filteredSongs = useMemo(() => {
     return processSongsForView(activeSongList);
-  }, [activeSongList, repertoireTab, filterMode, searchText]);
+  }, [activeSongList, repertoireTab, filterMode, debouncedSearchText]);
 
   // Resetovat viditelný počet při změně hledání nebo záložky
   useEffect(() => {
