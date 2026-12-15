@@ -28,6 +28,7 @@ import { useTranslation } from '@/utils/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { PhotoAlbum, AlbumPhoto } from '@/types';
 import {
+  getBands,
   subscribeToPhotoAlbums,
   subscribeToAlbumPhotos,
   createPhotoAlbum,
