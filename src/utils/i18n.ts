@@ -2,6 +2,7 @@ import { useAppStore } from '@/store/useAppStore';
 
 const translations = {
   cs: {
+
     'nav.bandSongbooks': 'Kapelní zpěvníky',
     'nav.selectBandSongbookPrompt': 'Vyberte kapelní zpěvník k zobrazení:',
 
@@ -357,8 +358,8 @@ const translations = {
     'events.btn.cancel': 'Zrušit',
     'events.btn.restore': 'Obnovit',
     'events.btn.addAbsenceMain': 'Nahlásit absenci',
-    'events.btn.plusConcert': '+ K',
-    'events.btn.plusRehearsal': '+ Z',
+    'events.btn.plusConcert': '+ Přidat akci',
+    'events.btn.plusRehearsal': '+ Přidat zkoušku',
     'events.empty.noEventsText': 'Zatím nejsou evidovány žádné akce.',
     'events.action.calendar': 'Kalendář akcí',
     'events.action.freeTerms': 'Volné termíny',
@@ -956,6 +957,7 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   sk: {
+
     'nav.bandSongbooks': 'Kapelné spevníky',
     'nav.selectBandSongbookPrompt': 'Vyberte kapelný spevník na zobrazenie:',
 
@@ -1367,8 +1369,8 @@ const translations = {
     'events.btn.cancel': 'Zrušiť',
     'events.btn.restore': 'Obnoviť',
     'events.btn.addAbsenceMain': 'Nahlásiť absenciu',
-    'events.btn.plusConcert': '+ K',
-    'events.btn.plusRehearsal': '+ S',
+    'events.btn.plusConcert': '+ Pridať akciu',
+    'events.btn.plusRehearsal': '+ Pridať skúšku',
     'events.empty.noEventsText': 'Zatiaľ nie sú evidované žiadne akcie.',
     'events.action.calendar': 'Kalendár akcií',
     'events.action.freeTerms': 'Voľné termíny',
@@ -1901,6 +1903,7 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   en: {
+
     'nav.bandSongbooks': 'Band Songbooks',
     'nav.selectBandSongbookPrompt': 'Select a band songbook to view:',
 
@@ -2255,8 +2258,8 @@ const translations = {
     'events.btn.cancel': 'Cancel',
     'events.btn.restore': 'Restore',
     'events.btn.addAbsenceMain': 'Report Absence',
-    'events.btn.plusConcert': '+ C',
-    'events.btn.plusRehearsal': '+ R',
+    'events.btn.plusConcert': '+ Add event',
+    'events.btn.plusRehearsal': '+ Add rehearsal',
     'events.empty.noEventsText': 'No events recorded yet.',
     'events.action.calendar': 'Events Calendar',
     'events.action.freeTerms': 'Available Dates',
@@ -2861,6 +2864,7 @@ const translations = {
     'form.concert.contactRole': ''
   },
   de: {
+
     'nav.bandSongbooks': 'Liederbücher der Bands',
     'nav.selectBandSongbookPrompt': 'Wählen Sie ein Liederbuch zum Anzeigen:',
 
@@ -3122,8 +3126,8 @@ const translations = {
     "events.btn.cancel": "Stornieren",
     "events.btn.restore": "Wiederherstellen",
     "events.btn.addAbsenceMain": "Abwesenheit melden",
-    "events.btn.plusConcert": "+ C",
-    "events.btn.plusRehearsal": "+ R",
+    "events.btn.plusConcert": "+ Event hinzufügen",
+    "events.btn.plusRehearsal": "+ Probe hinzufügen",
     "events.empty.noEventsText": "Noch keine Veranstaltungen erfasst.",
     "events.action.calendar": "Veranstaltungskalender",
     "events.action.freeTerms": "Verfügbare Termine",
@@ -3817,6 +3821,7 @@ const translations = {
     "settings.calendar.googleBotHint": "Für die automatische Synchronisierung teilen Sie Ihren Google-Kalender mit dieser E-Mail:"
   },
   pl: {
+
     'nav.bandSongbooks': 'Śpiewniki zespołów',
     'nav.selectBandSongbookPrompt': 'Wybierz śpiewnik zespołu:',
 
@@ -4078,8 +4083,8 @@ const translations = {
     "events.btn.cancel": "Anulować",
     "events.btn.restore": "Przywrócić",
     "events.btn.addAbsenceMain": "Zgłoś nieobecność",
-    "events.btn.plusConcert": "+ C",
-    "events.btn.plusRehearsal": "+ R",
+    "events.btn.plusConcert": "+ Dodaj wydarzenie",
+    "events.btn.plusRehearsal": "+ Dodaj próbę",
     "events.empty.noEventsText": "Nie zarejestrowano jeszcze żadnych wydarzeń.",
     "events.action.calendar": "Kalendarz wydarzeń",
     "events.action.freeTerms": "Dostępne terminy",
@@ -4773,6 +4778,7 @@ const translations = {
     "settings.calendar.googleBotHint": "Udostępnij swój Kalendarz Google na ten e-mail:"
   },
   es: {
+
     'nav.bandSongbooks': 'Cancioneros de bandas',
     'nav.selectBandSongbookPrompt': 'Seleccione un cancionero de banda:',
 
@@ -5034,8 +5040,8 @@ const translations = {
     "events.btn.cancel": "Cancelar",
     "events.btn.restore": "Restaurar",
     "events.btn.addAbsenceMain": "Reportar Ausencia",
-    "events.btn.plusConcert": "+C",
-    "events.btn.plusRehearsal": "+R",
+    "events.btn.plusConcert": "+ Añadir evento",
+    "events.btn.plusRehearsal": "+ Añadir ensayo",
     "events.empty.noEventsText": "Aún no se han registrado eventos.",
     "events.action.calendar": "Calendario de eventos",
     "events.action.freeTerms": "Fechas disponibles",
@@ -5729,6 +5735,7 @@ const translations = {
     "settings.calendar.googleBotHint": "Comparte tu Google Calendar con este correo:"
   },
   fr: {
+
     'nav.bandSongbooks': 'Carnets de chants des groupes',
     'nav.selectBandSongbookPrompt': 'Sélectionnez un carnet de chants de groupe :',
 
@@ -5990,8 +5997,8 @@ const translations = {
     "events.btn.cancel": "Annuler",
     "events.btn.restore": "Restaurer",
     "events.btn.addAbsenceMain": "signaler son absence",
-    "events.btn.plusConcert": "C+",
-    "events.btn.plusRehearsal": "R",
+    "events.btn.plusConcert": "+ Ajouter un événement",
+    "events.btn.plusRehearsal": "+ Ajouter une répétition",
     "events.empty.noEventsText": "Aucun événement enregistré pour le moment.",
     "events.action.calendar": "Calendrier d'évènements",
     "events.action.freeTerms": "Dates Disponibles",
