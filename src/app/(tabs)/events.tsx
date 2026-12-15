@@ -1866,8 +1866,48 @@ děkujeme za vaši poptávku vystoupení kapely ${activeBand?.name || ''} pro ak
         </KeyboardAvoidingView>
       </Modal>
 
+      {/* MODAL PRO VÝBĚR CÍLOVÉ KAPELY PRO POPTÁVKU (FAN) */}
+      <Modal visible={showInquiryBandSelectorModal} transparent animationType="fade" onRequestClose={() => setShowInquiryBandSelectorModal(false)}>
+        <Pressable style={styles.modalOverlay} onPress={() => setShowInquiryBandSelectorModal(false)}>
+          <View style={[styles.dialogModal, { backgroundColor: theme.background, borderColor: theme.backgroundElement }]}>
+            <ThemedText type="subtitle" style={{ fontSize: 18, marginBottom: 14, textAlign: 'center' }}>
+              Vyberte kapelu, které posíláte poptávku:
+            </ThemedText>
+
+            <View style={{ gap: 10, width: '100%' }}>
+              {publicBandsList.map(b => (
+                <Pressable
+                  key={b.id}
+                  style={[
+                    styles.bandSelectCard,
+                    {
+                      backgroundColor: selectedInquiryTargetBandId === b.id ? 'rgba(33,150,243,0.2)' : 'rgba(200,200,200,0.12)',
+                      borderColor: selectedInquiryTargetBandId === b.id ? '#2196f3' : 'rgba(200,200,200,0.3)',
+                    }
+                  ]}
+                  onPress={() => {
+                    setSelectedInquiryTargetBandId(b.id);
+                    setShowInquiryBandSelectorModal(false);
+                    setShowAddInquiryModal(true);
+                  }}
+                >
+                  <SymbolView name={{ ios: 'music.note.house.fill', android: 'music_note', web: 'music_note' }} size={22} tintColor="#2196f3" />
+                  <ThemedText type="smallBold" style={{ fontSize: 16, color: theme.text, marginLeft: 10 }}>
+                    {b.name}
+                  </ThemedText>
+                </Pressable>
+              ))}
+            </View>
+
+            <Pressable style={[styles.cancelModalBtn, { marginTop: 16 }]} onPress={() => setShowInquiryBandSelectorModal(false)}>
+              <ThemedText type="smallBold" style={{ color: '#e91e63' }}>{t('home.misc.cancel') || 'Zrušit'}</ThemedText>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
+
       {/* MODAL PRO PŘIDÁNÍ POPTÁVKY */}
-      <Modal visible={showAddInquiryModal} animationType="slide" presentationStyle="pageSheet">
+      <Modal visible={showAddInquiryModal} animationType="slide">
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ThemedView style={{ flex: 1 }}>
           <AddInquiryForm
@@ -2169,5 +2209,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 8,
     backgroundColor: '#2196f3',
+  },
+  dialogModal: {
+    width: '100%',
+    maxWidth: 360,
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  bandSelectCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  cancelModalBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
   },
 });
