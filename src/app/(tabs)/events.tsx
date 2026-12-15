@@ -562,12 +562,21 @@ export default function EventsScreen() {
     );
   };
 
-    const handleSaveInquiry = async (inquiryData: Omit<Inquiry, 'id'>) => {
-    if (!activeBand) return;
+  const handleSaveInquiry = async (inquiryData: Omit<Inquiry, 'id'>) => {
+    const targetBandId = inquiryData.bandId || selectedInquiryTargetBandId || currentBand?.id || activeBand?.id || 'naplech';
     try {
       const myMemberId = getMyMemberId();
-      await addInquiry(currentBand?.id || "", inquiryData, myMemberId);
+      const payload = {
+        ...inquiryData,
+        bandId: targetBandId,
+        createdByUid: inquiryData.createdByUid || currentUser?.uid || 'fan_user',
+        email: inquiryData.email || currentUser?.email || '',
+        isFanInquiry: activeRoleView === 'fan' || !myMemberId,
+      };
+
+      await addInquiry(targetBandId, payload, myMemberId);
       setShowAddInquiryModal(false);
+      await loadInquiries();
       Alert.alert(t('events.alert.success'), 'Poptávka byla úspěšně zaznamenána.');
     } catch (e) {
       console.error("Chyba při ukládání poptávky:", e);
