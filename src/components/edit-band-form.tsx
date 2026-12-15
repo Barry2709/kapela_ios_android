@@ -416,7 +416,7 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           {/* Logo kapely */}
           {band.logoUri ? (
-            <Image source={{ uri: band.logoUri }} style={styles.fanLogo} contentFit="contain" />
+            <Image cachePolicy="disk" priority="high" source={{ uri: band.logoUri }} style={styles.fanLogo} contentFit="contain" />
           ) : null}
 
           {/* Nápis Vyberte jazyk a Tlačítko výběru jazyka pro fanoušky pod logem */}
@@ -562,7 +562,7 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
             {members.map(member => (
               <ThemedView key={member.id} type="backgroundElement" style={styles.fanMemberCard}>
                 {member.photoUri ? (
-                  <Image source={{ uri: member.photoUri }} style={styles.fanMemberPhoto} />
+                  <Image cachePolicy="disk" priority="high" source={{ uri: member.photoUri }} style={styles.fanMemberPhoto} />
                 ) : (
                   <View style={[styles.fanMemberPhoto, { backgroundColor: 'rgba(150,150,150,0.2)', justifyContent: 'center', alignItems: 'center' }]}>
                     <SymbolView name={{ ios: 'person.fill', android: 'person', web: 'person' }} size={24} tintColor={theme.textSecondary} />
@@ -1298,7 +1298,7 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
                 <View style={styles.accordionBody}>
                   <ThemedText type="smallBold">{t('band.edit.logo')}</ThemedText>
                   {logoUri && (
-                    <Image source={{ uri: logoUri }} style={styles.logoPreview} contentFit="contain" />
+                    <Image cachePolicy="disk" priority="high" source={{ uri: logoUri }} style={styles.logoPreview} contentFit="contain" />
                   )}
                   <View style={{flexDirection: 'row', gap: Spacing.two, marginBottom: Spacing.four}}>
                     <Pressable style={[styles.photoBtn, { backgroundColor: 'rgba(200,200,200,0.15)', borderColor: 'rgba(200,200,200,0.25)' }]} onPress={pickImageFromGallery}>
@@ -1460,7 +1460,7 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
                {members.map(member => (
                  <ThemedView key={member.id} type="backgroundElement" style={styles.memberCard}>
                     {member.photoUri ? (
-                       <Image source={{uri: member.photoUri}} style={styles.memberPhoto} />
+                       <Image cachePolicy="disk" priority="high" source={{uri: member.photoUri}} style={styles.memberPhoto} />
                     ) : (
                        <View style={[styles.memberPhoto, { backgroundColor: 'rgba(150,150,150,0.2)', justifyContent: 'center', alignItems: 'center'}]}>
                           <SymbolView name={{ ios: 'person.fill', android: 'person', web: 'person' }} size={24} tintColor={theme.textSecondary} />
