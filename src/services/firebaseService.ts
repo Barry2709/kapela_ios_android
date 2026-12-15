@@ -1,5 +1,5 @@
 import 'expo-blob';
-import { collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot, getDocFromCache, getDocsFromCache, query, orderBy, arrayUnion } from 'firebase/firestore';
+import { collection, doc, setDoc, getDoc, getDocs, addDoc, deleteDoc, updateDoc, onSnapshot, getDocFromCache, getDocsFromCache, query, orderBy, limit, arrayUnion } from 'firebase/firestore';
 import { ref, uploadBytes, uploadString, getDownloadURL, listAll, deleteObject, list } from 'firebase/storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import { db, storage } from '@/config/firebase';
@@ -1267,7 +1267,7 @@ export const getAudioRecords = async (bandId: string): Promise<import('../types'
   if (!bandId) return [];
   try {
     const colRef = collection(db, BANDS_COLLECTION, bandId, 'audio_records');
-    const q = query(colRef, orderBy('createdAt', 'desc'));
+    const q = query(colRef, orderBy('createdAt', 'desc'), limit(50));
     const snapshot = await getDocs(q);
     return snapshot.docs.map(docSnap => ({
       id: docSnap.id,
@@ -1285,7 +1285,7 @@ export const subscribeToAudioRecords = (
 ) => {
   if (!bandId) return () => {};
   const colRef = collection(db, BANDS_COLLECTION, bandId, 'audio_records');
-  const q = query(colRef, orderBy('createdAt', 'desc'));
+  const q = query(colRef, orderBy('createdAt', 'desc'), limit(50));
   return onSnapshot(q, (snapshot) => {
     const records = snapshot.docs.map(docSnap => ({
       id: docSnap.id,
