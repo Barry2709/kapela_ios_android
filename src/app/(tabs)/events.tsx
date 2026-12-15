@@ -14,6 +14,7 @@ import { Rehearsal, Concert, Inquiry, Absence, BandMember, UserProfile } from '@
 import {
   getRehearsals,
   getConcerts,
+  getBands,
   getInquiries,
   getAbsences,
   deleteRehearsal,
@@ -119,6 +120,16 @@ export default function EventsScreen() {
   const [showAddRehearsalModal, setShowAddRehearsalModal] = useState(false);
   const [showAddAbsenceModal, setShowAddAbsenceModal] = useState(false);
   const [showAddInquiryModal, setShowAddInquiryModal] = useState(false);
+  const [showInquiryBandSelectorModal, setShowInquiryBandSelectorModal] = useState(false);
+  const [selectedInquiryTargetBandId, setSelectedInquiryTargetBandId] = useState<string>('');
+  const [publicBandsList, setPublicBandsList] = useState<any[]>([]);
+
+  useEffect(() => {
+    getBands().then(allBands => {
+      const filtered = allBands.filter(b => b.isSongbookPublicForFans === true || b.id === 'naplech');
+      setPublicBandsList(filtered);
+    }).catch(() => {});
+  }, []);
 
   const [editingRehearsal, setEditingRehearsal] = useState<Rehearsal | null>(null);
   const [editingConcert, setEditingConcert] = useState<Concert | null>(null);
@@ -1623,7 +1634,17 @@ const handleSaveAbsence = async (absenceData: Omit<Absence, 'id'>) => {
               <View style={[styles.sectionHeader, { justifyContent: 'flex-end' }]}>
                 <Pressable
                   style={[styles.addBtn, { backgroundColor: '#2196f3' }]}
-                  onPress={() => setShowAddInquiryModal(true)}
+                  onPress={() => {
+                    if (activeRoleView === 'fan' && publicBandsList.length > 1) {
+                      setShowInquiryBandSelectorModal(true);
+                    } else if (publicBandsList.length === 1) {
+                      setSelectedInquiryTargetBandId(publicBandsList[0].id);
+                      setShowAddInquiryModal(true);
+                    } else {
+                      setSelectedInquiryTargetBandId(currentBand?.id || activeBand?.id || 'naplech');
+                      setShowAddInquiryModal(true);
+                    }
+                  }}
                 >
                   <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} size={16} tintColor="#fff" />
                   <ThemedText type="smallBold" style={{ color: '#fff', marginLeft: 4 }}>

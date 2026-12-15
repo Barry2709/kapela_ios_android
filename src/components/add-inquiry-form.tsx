@@ -156,38 +156,6 @@ export function AddInquiryForm({ existingEvents = [], followedBands = [], onSave
     <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <ThemedText type="subtitle" style={styles.title}>{t('form.inquiry.title')}</ThemedText>
 
-      {/* Výběr cílové kapely pro poptávku */}
-      {followedBands && followedBands.length > 0 && (
-        <View style={{ marginBottom: Spacing.two }}>
-          <ThemedText type="smallBold">Vyberte kapelu, které posíláte poptávku:</ThemedText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: Spacing.one }}>
-            {followedBands.map(b => {
-              const isSel = selectedBandId === b.id;
-              return (
-                <Pressable
-                  key={b.id}
-                  style={[
-                    styles.chip,
-                    {
-                      backgroundColor: isSel ? '#2196f3' : 'rgba(200,200,200,0.18)',
-                      borderColor: isSel ? '#2196f3' : 'rgba(200,200,200,0.3)',
-                    }
-                  ]}
-                  onPress={() => setSelectedBandId(b.id)}
-                >
-                  <ThemedText
-                    type="smallBold"
-                    style={{ color: isSel ? '#fff' : theme.text, fontSize: 12 }}
-                  >
-                    {isSel ? `✓ ${b.name}` : b.name}
-                  </ThemedText>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      )}
-
 
       {/* Název akce (povinné) */}
       <ThemedText type="smallBold">{t('form.inquiry.name')}</ThemedText>
