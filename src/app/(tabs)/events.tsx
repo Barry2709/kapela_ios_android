@@ -1841,6 +1841,7 @@ děkujeme za vaši poptávku vystoupení kapely ${activeBand?.name || ''} pro ak
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ThemedView style={{ flex: 1 }}>
           <AddInquiryForm
+          followedBands={[{ id: currentBand?.id || activeBand?.id || 'naplech', name: currentBand?.name || activeBand?.name || 'Naplech' }]}
             existingEvents={concerts.map(c => ({ date: c.date, title: c.title }))}
             onSave={handleSaveInquiry}
             onCancel={() => setShowAddInquiryModal(false)}

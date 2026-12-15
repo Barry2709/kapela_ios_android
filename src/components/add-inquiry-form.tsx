@@ -21,15 +21,19 @@ const EVENT_TYPES = [
 
 interface Props {
   existingEvents?: Array<{ date: string; title: string }>;
+  followedBands?: any[];
   onSave: (inquiry: Omit<Inquiry, 'id'>) => void;
   onCancel: () => void;
 }
 
-export function AddInquiryForm({ existingEvents = [], onSave, onCancel }: Props) {
+export function AddInquiryForm({ existingEvents = [], followedBands = [], onSave, onCancel }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { currentUser } = useAppStore();
 
+  const [selectedBandId, setSelectedBandId] = useState<string>(
+    (followedBands && followedBands.length > 0 ? followedBands[0].id : '') || ''
+  );
   const [title, setTitle] = useState('');
   const [eventType, setEventType] = useState('Festival');
   const [location, setLocation] = useState('');
@@ -132,7 +136,7 @@ export function AddInquiryForm({ existingEvents = [], onSave, onCancel }: Props)
     }
 
     onSave({
-      bandId: '',
+      bandId: selectedBandId || '',
       title: title.trim(),
       eventType,
       location: location.trim(),
@@ -151,6 +155,39 @@ export function AddInquiryForm({ existingEvents = [], onSave, onCancel }: Props)
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <ThemedText type="subtitle" style={styles.title}>{t('form.inquiry.title')}</ThemedText>
+
+      {/* Výběr cílové kapely pro poptávku */}
+      {followedBands && followedBands.length > 0 && (
+        <View style={{ marginBottom: Spacing.two }}>
+          <ThemedText type="smallBold">Vyberte kapelu, které posíláte poptávku:</ThemedText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: Spacing.one }}>
+            {followedBands.map(b => {
+              const isSel = selectedBandId === b.id;
+              return (
+                <Pressable
+                  key={b.id}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: isSel ? '#2196f3' : 'rgba(200,200,200,0.18)',
+                      borderColor: isSel ? '#2196f3' : 'rgba(200,200,200,0.3)',
+                    }
+                  ]}
+                  onPress={() => setSelectedBandId(b.id)}
+                >
+                  <ThemedText
+                    type="smallBold"
+                    style={{ color: isSel ? '#fff' : theme.text, fontSize: 12 }}
+                  >
+                    {isSel ? `✓ ${b.name}` : b.name}
+                  </ThemedText>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      )}
+
 
       {/* Název akce (povinné) */}
       <ThemedText type="smallBold">{t('form.inquiry.name')}</ThemedText>
