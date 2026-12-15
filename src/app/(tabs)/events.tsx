@@ -534,10 +534,10 @@ export default function EventsScreen() {
   };
 
   const handleInquiryStatusChange = async (inquiry: Inquiry, status: 'accepted' | 'declined') => {
-    if (!activeBand) return;
+    const targetBandId = inquiry.bandId || currentBand?.id || activeBand?.id || 'naplech';
     try {
-      await updateInquiryStatus(currentBand?.id || "", inquiry.id, status);
-      loadInquiries();
+      await updateInquiryStatus(targetBandId, inquiry.id, status);
+      await loadInquiries();
     } catch (e) {
       console.error("Chyba při změně stavu poptávky:", e);
     }
@@ -1676,6 +1676,29 @@ const handleSaveAbsence = async (absenceData: Omit<Absence, 'id'>) => {
                         💬 {inquiry.notes}
                       </ThemedText>
                     ) : null}
+
+                    {/* BAREVNÝ STAV POPTÁVKY (Potvrzeno / Čeká na schválení / Zamítnuto) */}
+                    <View style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center' }}>
+                      {inquiry.status === 'accepted' ? (
+                        <View style={{ backgroundColor: 'rgba(76, 175, 80, 0.2)', borderColor: '#4caf50', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 }}>
+                          <ThemedText type="smallBold" style={{ color: '#4caf50', fontSize: 12 }}>
+                            {`✅ ${t('events.inquiry.statusAccepted') || 'Potvrzeno kapelou'}`}
+                          </ThemedText>
+                        </View>
+                      ) : inquiry.status === 'declined' ? (
+                        <View style={{ backgroundColor: 'rgba(244, 67, 54, 0.2)', borderColor: '#f44336', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 }}>
+                          <ThemedText type="smallBold" style={{ color: '#f44336', fontSize: 12 }}>
+                            {`❌ ${t('events.inquiry.statusDeclined') || 'Zamítnuto kapelou'}`}
+                          </ThemedText>
+                        </View>
+                      ) : (
+                        <View style={{ backgroundColor: 'rgba(255, 193, 7, 0.2)', borderColor: '#ffc107', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 }}>
+                          <ThemedText type="smallBold" style={{ color: '#ffc107', fontSize: 12 }}>
+                            {`⏳ ${t('events.inquiry.statusPending') || 'Čeká na schválení kapelou'}`}
+                          </ThemedText>
+                        </View>
+                      )}
+                    </View>
 
                     {/* Rozpis docházky na kartě poptávky */}
                     {renderAttendanceBreakdown(inquiry.id, inquiry.attendees, 'inquiry')}
