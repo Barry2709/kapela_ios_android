@@ -446,7 +446,7 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
 
       {/* Výběr přílohy (z Disku / Google Disk pro Android, z Disku / iCloud pro iOS) */}
       <ThemedText type="smallBold" style={{ marginTop: Spacing.two }}>{t('form.song.fileAttachment')}</ThemedText>
-      <View style={{ flexDirection: 'row', gap: Spacing.two, marginTop: Spacing.one, marginBottom: Spacing.two }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one, marginBottom: Spacing.two }}>
         <Pressable
           style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
           onPress={() => handlePickDocument('local')}
@@ -455,29 +455,21 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
           <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileLocal')}</ThemedText>
         </Pressable>
 
-        {Platform.OS === 'android' ? (
-          <Pressable
-            style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
-            onPress={async () => {
-              try {
-                await Linking.openURL('https://drive.google.com');
-              } catch (e) {
-                handlePickDocument('gdrive');
-              }
-            }}
-          >
-            <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={16} tintColor="#2196f3" />
-            <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileGDrive')}</ThemedText>
-          </Pressable>
-        ) : (
-          <Pressable
-            style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
-            onPress={() => handlePickDocument('icloud')}
-          >
-            <SymbolView name={{ ios: 'icloud', android: 'cloud', web: 'cloud' }} size={16} tintColor="#2196f3" />
-            <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileICloud')}</ThemedText>
-          </Pressable>
-        )}
+        <Pressable
+          style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
+          onPress={() => handlePickDocument('gdrive')}
+        >
+          <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={16} tintColor="#2196f3" />
+          <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileGDrive')}</ThemedText>
+        </Pressable>
+
+        <Pressable
+          style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
+          onPress={() => handlePickDocument('icloud')}
+        >
+          <SymbolView name={{ ios: 'icloud', android: 'cloud', web: 'cloud' }} size={16} tintColor="#4caf50" />
+          <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileICloud')}</ThemedText>
+        </Pressable>
       </View>
 
       {fileName && (
