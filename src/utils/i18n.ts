@@ -2,22 +2,12 @@ import { useAppStore } from '@/store/useAppStore';
 
 const translations = {
   cs: {
-    'events.inquiry.statusAccepted': 'Potvrzeno kapelou',
-    'events.inquiry.statusPending': 'Čeká na schválení kapelou',
-    'events.inquiry.statusDeclined': 'Zamítnuto kapelou',
 
 
-    'nav.bandSongbooks': 'Kapelní zpěvníky',
-    'nav.selectBandSongbookPrompt': 'Vyberte kapelní zpěvník k zobrazení:',
 
-    'nav.mySongbook': 'Můj zpěvník',
 
-    'events.title.songbook': 'Zpěvník',
 
-    'settings.enableSongbookForFans': 'Zpřístupnit zpěvník fanouškům',
-    'settings.disableSongbookForFans': 'Znepřístupnit zpěvník fanouškům',
 
-    'lyrics.singerMode': 'Zpěvák',
     'lyrics.musicianMode': 'Akordy',
 
     'repertoire.loadingDatabase': 'Načítám databázi skladeb...',
@@ -961,22 +951,12 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   sk: {
-    'events.inquiry.statusAccepted': 'Potvrdené kapelou',
-    'events.inquiry.statusPending': 'Čaká na schválenie kapelou',
-    'events.inquiry.statusDeclined': 'Zamietnuté kapelou',
 
 
-    'nav.bandSongbooks': 'Kapelné spevníky',
-    'nav.selectBandSongbookPrompt': 'Vyberte kapelný spevník na zobrazenie:',
 
-    'nav.mySongbook': 'Môj spevník',
 
-    'events.title.songbook': 'Spevník',
 
-    'settings.enableSongbookForFans': 'Sprístupniť spevník fanúšikom',
-    'settings.disableSongbookForFans': 'Zneuprístupniť spevník fanúšikom',
 
-    'lyrics.singerMode': 'Spevák',
     'lyrics.musicianMode': 'Akordy',
 
     'repertoire.loadingDatabase': 'Načítavam databázu piesní...',
@@ -1911,22 +1891,12 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   en: {
-    'events.inquiry.statusAccepted': 'Confirmed by band',
-    'events.inquiry.statusPending': 'Waiting for band approval',
-    'events.inquiry.statusDeclined': 'Declined by band',
 
 
-    'nav.bandSongbooks': 'Band Songbooks',
-    'nav.selectBandSongbookPrompt': 'Select a band songbook to view:',
 
-    'nav.mySongbook': 'My Songbook',
 
-    'events.title.songbook': 'Songbook',
 
-    'settings.enableSongbookForFans': 'Make songbook accessible to fans',
-    'settings.disableSongbookForFans': 'Make songbook inaccessible to fans',
 
-    'lyrics.singerMode': 'Singer',
     'lyrics.musicianMode': 'Chords',
 
     'repertoire.loadingDatabase': 'Loading song database...',
@@ -2876,22 +2846,12 @@ const translations = {
     'form.concert.contactRole': ''
   },
   de: {
-    'events.inquiry.statusAccepted': 'Von der Band bestätigt',
-    'events.inquiry.statusPending': 'Wartet auf Bestätigung',
-    'events.inquiry.statusDeclined': 'Abgelehnt von der Band',
 
 
-    'nav.bandSongbooks': 'Liederbücher der Bands',
-    'nav.selectBandSongbookPrompt': 'Wählen Sie ein Liederbuch zum Anzeigen:',
 
-    'nav.mySongbook': 'Mein Liederbuch',
 
-    'events.title.songbook': 'Liederbuch',
 
-    'settings.enableSongbookForFans': 'Liederbuch für Fans freigeben',
-    'settings.disableSongbookForFans': 'Liederbuch für Fans sperren',
 
-    'lyrics.singerMode': 'Sänger',
     'lyrics.musicianMode': 'Akkorde',
 
     'repertoire.loadingDatabase': 'Lade Lieder-Datenbank...',
@@ -3837,22 +3797,12 @@ const translations = {
     "settings.calendar.googleBotHint": "Für die automatische Synchronisierung teilen Sie Ihren Google-Kalender mit dieser E-Mail:"
   },
   pl: {
-    'events.inquiry.statusAccepted': 'Potwierdzone przez zespół',
-    'events.inquiry.statusPending': 'Czeka na zatwierdzenie',
-    'events.inquiry.statusDeclined': 'Odrzucone przez zespół',
 
 
-    'nav.bandSongbooks': 'Śpiewniki zespołów',
-    'nav.selectBandSongbookPrompt': 'Wybierz śpiewnik zespołu:',
 
-    'nav.mySongbook': 'Mój śpiewnik',
 
-    'events.title.songbook': 'Śpiewnik',
 
-    'settings.enableSongbookForFans': 'Udostępnij śpiewnik fanom',
-    'settings.disableSongbookForFans': 'Zablokuj śpiewnik fanom',
 
-    'lyrics.singerMode': 'Wokalista',
     'lyrics.musicianMode': 'Akordy',
 
     'repertoire.loadingDatabase': 'Ładowanie bazy piosenek...',
@@ -4798,22 +4748,12 @@ const translations = {
     "settings.calendar.googleBotHint": "Udostępnij swój Kalendarz Google na ten e-mail:"
   },
   es: {
-    'events.inquiry.statusAccepted': 'Confirmado por la banda',
-    'events.inquiry.statusPending': 'Esperando aprobación',
-    'events.inquiry.statusDeclined': 'Rechazado por la banda',
 
 
-    'nav.bandSongbooks': 'Cancioneros de bandas',
-    'nav.selectBandSongbookPrompt': 'Seleccione un cancionero de banda:',
 
-    'nav.mySongbook': 'Mi cancionero',
 
-    'events.title.songbook': 'Cancionero',
 
-    'settings.enableSongbookForFans': 'Hacer cancionero accesible a los fans',
-    'settings.disableSongbookForFans': 'Hacer cancionero inaccesible a los fans',
 
-    'lyrics.singerMode': 'Cantante',
     'lyrics.musicianMode': 'Acordes',
 
     'repertoire.loadingDatabase': 'Cargando base de datos de canciones...',
@@ -5759,22 +5699,13 @@ const translations = {
     "settings.calendar.googleBotHint": "Comparte tu Google Calendar con este correo:"
   },
   fr: {
-    'events.inquiry.statusAccepted': 'Confirmé par le groupe',
     'events.inquiry.statusPending': 'En attente d\'approbation',
-    'events.inquiry.statusDeclined': 'Refusé par le groupe',
 
 
-    'nav.bandSongbooks': 'Carnets de chants des groupes',
-    'nav.selectBandSongbookPrompt': 'Sélectionnez un carnet de chants de groupe :',
 
-    'nav.mySongbook': 'Mon carnet de chants',
 
-    'events.title.songbook': 'Carnet de chants',
 
-    'settings.enableSongbookForFans': 'Rendre le carnet de chants accessible aux fans',
-    'settings.disableSongbookForFans': 'Rendre le carnet de chants inaccessible aux fans',
 
-    'lyrics.singerMode': 'Chanteur',
     'lyrics.musicianMode': 'Accords',
 
     'repertoire.loadingDatabase': 'Chargement de la base de données de chansons...',
