@@ -31,6 +31,25 @@ const isChordName = (str: string): boolean => {
   return /^([A-H][#b]?(m|mi|min|maj|dim|aug|sus|add|[0-9])*(?:\/[A-H][#b]?)?)$/i.test(clean);
 };
 
+
+  const openGoogleDriveDirectly = async () => {
+    try {
+      const appSchemeUrl = 'googledrive://';
+      const webUrl = 'https://drive.google.com';
+
+      const canOpenApp = await Linking.canOpenURL(appSchemeUrl).catch(() => false);
+      if (canOpenApp) {
+        await Linking.openURL(appSchemeUrl);
+      } else {
+        await Linking.openURL(webUrl);
+      }
+    } catch (e) {
+      try {
+        await Linking.openURL('https://drive.google.com');
+      } catch (e2) {}
+    }
+  };
+
 export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDelete, onCancel }: Props) {
   const theme = useTheme();
   const { activeBand } = useAppStore();
@@ -457,7 +476,7 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
 
         <Pressable
           style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
-          onPress={() => handlePickDocument('gdrive')}
+          onPress={() => openGoogleDriveDirectly()}
         >
           <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={16} tintColor="#2196f3" />
           <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileGDrive')}</ThemedText>

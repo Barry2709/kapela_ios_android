@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef, memo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { StyleSheet, View, ScrollView, Pressable, Modal, Alert, Platform, TextInput, ActivityIndicator } from 'react-native';
+import { Linking, StyleSheet, View, ScrollView, Pressable, Modal, Alert, Platform, TextInput, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 import * as DocumentPicker from 'expo-document-picker';
@@ -133,6 +133,25 @@ const SongRowItemMemo = memo(({
 
 
 export default function RepertoireScreen() {
+
+  const openGoogleDriveDirectly = async () => {
+    try {
+      const appSchemeUrl = 'googledrive://';
+      const webUrl = 'https://drive.google.com';
+
+      const canOpenApp = await Linking.canOpenURL(appSchemeUrl).catch(() => false);
+      if (canOpenApp) {
+        await Linking.openURL(appSchemeUrl);
+      } else {
+        await Linking.openURL(webUrl);
+      }
+    } catch (e) {
+      try {
+        await Linking.openURL('https://drive.google.com');
+      } catch (e2) {}
+    }
+  };
+
   const theme = useTheme();
   const { activeBand, activeRoleView, repertoireTab, setRepertoireTab, currentUser, songsPlusCache, setSongsPlusCache } = useAppStore();
   const { t } = useTranslation();
