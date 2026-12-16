@@ -511,123 +511,126 @@ export default function RepertoireScreen() {
 
   const handleImportFileDirectly = async (source: 'local' | 'gdrive' | 'icloud') => {
     setShowSourcePickerModal(false);
-    if (!activeBand && repertoireTab !== 'my_songbook' && repertoireTab !== 'zpevnik_plus') return;
+    if (!activeBand && (repertoireTab as string) !== 'my_songbook' && repertoireTab !== 'zpevnik_plus') return;
 
-    try {
-      const result = await DocumentPicker.getDocumentAsync({
-        type: '*/*',
-        copyToCacheDirectory: true,
-        multiple: true,
-      });
+    // Počkáme 350 ms na kompletní dokončení animace zavření okna na iOS!
+    setTimeout(async () => {
+      try {
+        const result = await DocumentPicker.getDocumentAsync({
+          type: '*/*',
+          copyToCacheDirectory: true,
+          multiple: true,
+        });
 
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        setIsImportingBatch(true);
-        setImportProgress({ current: 0, total: result.assets.length });
+        if (!result.canceled && result.assets && result.assets.length > 0) {
+          setIsImportingBatch(true);
+          setImportProgress({ current: 0, total: result.assets.length });
 
-        const preparedItems = await Promise.all(
-          result.assets.map(async (asset) => {
-            const rawTitle = extractTitleFromFileName(asset.name);
-            const songTitle = fixCzechDiacritics(rawTitle);
-            const rawLyrics = await readTextFromAsset(asset);
-            const extractedLyrics = fixCzechDiacritics(rawLyrics);
-            const lowerName = asset.name.toLowerCase();
-            const isTextFile = lowerName.endsWith('.txt') || lowerName.endsWith('.chordpro') || lowerName.endsWith('.pro') || lowerName.endsWith('.mss') || extractedLyrics.length > 0;
+          const preparedItems = await Promise.all(
+            result.assets.map(async (asset) => {
+              const rawTitle = extractTitleFromFileName(asset.name);
+              const songTitle = fixCzechDiacritics(rawTitle);
+              const rawLyrics = await readTextFromAsset(asset);
+              const extractedLyrics = fixCzechDiacritics(rawLyrics);
+              const lowerName = asset.name.toLowerCase();
+              const isTextFile = lowerName.endsWith('.txt') || lowerName.endsWith('.chordpro') || lowerName.endsWith('.pro') || lowerName.endsWith('.mss') || extractedLyrics.length > 0;
 
-            let finalTitle = songTitle;
-            let finalArtist = "";
+              let finalTitle = songTitle;
+              let finalArtist = "";
 
-            if (extractedLyrics) {
-              const lines = extractedLyrics.split('\n');
-              for (const line of lines) {
-                const trimmed = line.trim();
-                if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-                   const directive = trimmed.slice(1, -1).trim();
-                   if (directive.toLowerCase().startsWith('title:') || directive.toLowerCase().startsWith('t:')) {
-                      finalTitle = fixCzechDiacritics(directive.substring(directive.indexOf(':') + 1).trim());
-                   } else if (directive.toLowerCase().startsWith('artist:') || directive.toLowerCase().startsWith('a:')) {
-                      finalArtist = fixCzechDiacritics(directive.substring(directive.indexOf(':') + 1).trim());
-                   }
+              if (extractedLyrics) {
+                const lines = extractedLyrics.split('\n');
+                for (const line of lines) {
+                  const trimmed = line.trim();
+                  if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+                     const directive = trimmed.slice(1, -1).trim();
+                     if (directive.toLowerCase().startsWith('title:') || directive.toLowerCase().startsWith('t:')) {
+                        finalTitle = fixCzechDiacritics(directive.substring(directive.indexOf(':') + 1).trim());
+                     } else if (directive.toLowerCase().startsWith('artist:') || directive.toLowerCase().startsWith('a:')) {
+                        finalArtist = fixCzechDiacritics(directive.substring(directive.indexOf(':') + 1).trim());
+                     }
+                  }
                 }
               }
+
+              return {
+                title: finalTitle,
+                artist: finalArtist || undefined,
+                fileName: asset.name,
+                fileUri: isTextFile ? undefined : asset.uri,
+                fileSource: source,
+                lyrics: extractedLyrics || '',
+              };
+            })
+          );
+
+          const newlyImportedMySongs: Song[] = [];
+
+          for (let i = 0; i < preparedItems.length; i++) {
+            setImportProgress({ current: i + 1, total: preparedItems.length });
+            const item = preparedItems[i];
+
+            if ((repertoireTab as string) === 'my_songbook') {
+              const newSongObj: Song = {
+                id: `my_song_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+                bandId: activeBand?.id || 'local_user',
+                title: capitalizeFirstLetter(fixCzechDiacritics(item.title || '')),
+                artist: item.artist || '',
+                lyrics: item.lyrics,
+                fileName: item.fileName,
+                fileUri: item.fileUri,
+                fileSource: item.fileSource,
+                isLive: true,
+                createdAt: Date.now(),
+              };
+              newlyImportedMySongs.push(newSongObj);
+            } else if (repertoireTab === 'zpevnik_plus') {
+              const newSongData = {
+                bandId: activeBand?.id || 'global_zpevnik_plus',
+                title: item.title,
+                artist: item.artist,
+                fileUri: item.fileUri,
+                fileName: item.fileName,
+                fileSource: item.fileSource,
+                lyrics: item.lyrics,
+                isLive: true,
+                isPreferred: false,
+              };
+              await addSongPlus(newSongData);
+            } else if (activeBand) {
+              const newSongData = {
+                bandId: activeBand.id,
+                title: item.title,
+                artist: item.artist,
+                fileUri: item.fileUri,
+                fileName: item.fileName,
+                fileSource: item.fileSource,
+                lyrics: item.lyrics,
+                isLive: true,
+                isPreferred: false,
+              };
+              await addSong(activeBand.id, newSongData);
             }
+          }
 
-            return {
-              title: finalTitle,
-              artist: finalArtist || undefined,
-              fileName: asset.name,
-              fileUri: isTextFile ? undefined : asset.uri,
-              fileSource: source,
-              lyrics: extractedLyrics || '',
-            };
-          })
-        );
+          if ((repertoireTab as string) === 'my_songbook' && newlyImportedMySongs.length > 0) {
+            await saveMySongsToDisk([...newlyImportedMySongs, ...mySongs]);
+          }
 
-        const newlyImportedMySongs: Song[] = [];
-
-        for (let i = 0; i < preparedItems.length; i++) {
-          setImportProgress({ current: i + 1, total: preparedItems.length });
-          const item = preparedItems[i];
-
-          if ((repertoireTab as string) === 'my_songbook') {
-            const newSongObj: Song = {
-              id: `my_song_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
-              bandId: activeBand?.id || 'local_user',
-              title: capitalizeFirstLetter(fixCzechDiacritics(item.title || '')),
-              artist: item.artist || '',
-              lyrics: item.lyrics,
-              fileName: item.fileName,
-              fileUri: item.fileUri,
-              fileSource: item.fileSource,
-              isLive: true,
-              createdAt: Date.now(),
-            };
-            newlyImportedMySongs.push(newSongObj);
-          } else if (repertoireTab === 'zpevnik_plus') {
-            const newSongData = {
-              bandId: activeBand?.id || 'global_zpevnik_plus',
-              title: item.title,
-              artist: item.artist,
-              fileUri: item.fileUri,
-              fileName: item.fileName,
-              fileSource: item.fileSource,
-              lyrics: item.lyrics,
-              isLive: true,
-              isPreferred: false,
-            };
-            await addSongPlus(newSongData);
-          } else if (activeBand) {
-            const newSongData = {
-              bandId: activeBand.id,
-              title: item.title,
-              artist: item.artist,
-              fileUri: item.fileUri,
-              fileName: item.fileName,
-              fileSource: item.fileSource,
-              lyrics: item.lyrics,
-              isLive: true,
-              isPreferred: false,
-            };
-            await addSong(activeBand.id, newSongData);
+          setIsImportingBatch(false);
+          if (repertoireTab === 'zpevnik_plus') {
+            loadSongsPlus();
+          } else if ((repertoireTab as string) === 'my_songbook') {
+            loadMySongs();
+          } else {
+            loadSongs();
           }
         }
-
-        if ((repertoireTab as string) === 'my_songbook' && newlyImportedMySongs.length > 0) {
-          await saveMySongsToDisk([...newlyImportedMySongs, ...mySongs]);
-        }
-
+      } catch (e) {
         setIsImportingBatch(false);
-        if (repertoireTab === 'zpevnik_plus') {
-          loadSongsPlus();
-        } else if ((repertoireTab as string) === 'my_songbook') {
-          loadMySongs();
-        } else {
-          loadSongs();
-        }
+        console.error("Nepodařilo se nahrát soubory:", e);
       }
-    } catch (e) {
-      setIsImportingBatch(false);
-      console.error("Nepodařilo se nahrát soubory:", e);
-    }
+    }, 350);
   };
 
   const openEditSong = (song: Song) => {
