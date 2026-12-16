@@ -464,61 +464,42 @@ export default function RepertoireScreen() {
   };
 
   const readTextFromAsset = async (asset: any): Promise<string> => {
+    if (!asset?.uri) return '';
     try {
-      let bytes: Uint8Array | null = null;
-
-      // Metoda A: Web asset.file.arrayBuffer()
-      if (asset.file && typeof asset.file.arrayBuffer === 'function') {
+      // 1. Nativní čtení přes FileSystem UTF-8 (100% stabilní na iOS i Android bez fetch kolapsu)
+      if (Platform.OS !== 'web') {
         try {
-          const buf = await asset.file.arrayBuffer();
-          if (buf && buf.byteLength > 0) {
-            bytes = new Uint8Array(buf);
+          const text = await FileSystem.readAsStringAsync(asset.uri, {
+            encoding: FileSystem.EncodingType.UTF8,
+          });
+          if (text && text.trim().length > 0) {
+            return fixCzechDiacritics(text);
           }
-        } catch (e) {}
+        } catch (e1) {}
       }
 
-      // Metoda B: Univerzální Blob -> FileReader.readAsDataURL -> Base64 -> Uint8Array (Android / iOS / Web)
-      // Získává 100% čisté neporušené binární bajty z jakéhokoliv souboru bez chyb v React Native
-      if ((!bytes || bytes.length === 0) && asset.uri) {
-        try {
-          const resp = await fetch(asset.uri);
-          const blob = await resp.blob();
-          if (blob) {
-            const dataUrl = await new Promise<string | null>((resolve) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(reader.result as string);
-              reader.onerror = () => resolve(null);
-              try {
-                reader.readAsDataURL(blob);
-              } catch (e) {
-                resolve(null);
-              }
-            });
-
-            if (dataUrl && dataUrl.includes(',')) {
-              const base64Str = dataUrl.split(',')[1];
-              if (base64Str) {
-                bytes = base64ToUint8Array(base64Str);
-              }
-            }
-          }
-        } catch (e) {}
-      }
-
-      // Metoda C: Záložní čtení přes FileSystem (pokud je dostupné)
-      if ((!bytes || bytes.length === 0) && asset.uri && Platform.OS !== 'web') {
+      // 2. Záložní čtení přes Base64
+      if (Platform.OS !== 'web') {
         try {
           const base64Str = await FileSystem.readAsStringAsync(asset.uri, {
             encoding: FileSystem.EncodingType.Base64,
           });
           if (base64Str) {
-            bytes = base64ToUint8Array(base64Str);
+            const bytes = base64ToUint8Array(base64Str);
+            if (bytes && bytes.length > 0) {
+              return decodeBytesToCzechText(bytes);
+            }
           }
-        } catch (e) {}
+        } catch (e2) {}
       }
 
-      if (bytes && bytes.length > 0) {
-        return decodeBytesToCzechText(bytes);
+      // 3. Web fallback
+      if (asset.file && typeof asset.file.arrayBuffer === 'function') {
+        const buf = await asset.file.arrayBuffer();
+        if (buf && buf.byteLength > 0) {
+          const bytes = new Uint8Array(buf);
+          return decodeBytesToCzechText(bytes);
+        }
       }
 
       return '';
@@ -1275,27 +1256,25 @@ export default function RepertoireScreen() {
               </ThemedText>
             </Pressable>
 
-            {Platform.OS === 'android' ? (
-              <Pressable
-                style={[styles.sourceModalOption, { backgroundColor: 'rgba(200,200,200,0.18)' }]}
-                onPress={() => handleImportFileDirectly('gdrive')}
-              >
-                <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={22} tintColor="#2196f3" />
-                <ThemedText type="smallBold" style={{ marginLeft: 10, fontSize: 15 }}>
-                  {t('repertoire.action.fromGDrive')}
-                </ThemedText>
-              </Pressable>
-            ) : (
-              <Pressable
-                style={[styles.sourceModalOption, { backgroundColor: 'rgba(200,200,200,0.18)' }]}
-                onPress={() => handleImportFileDirectly('icloud')}
-              >
-                <SymbolView name={{ ios: 'icloud', android: 'cloud', web: 'cloud' }} size={22} tintColor="#2196f3" />
-                <ThemedText type="smallBold" style={{ marginLeft: 10, fontSize: 15 }}>
-                  {t('repertoire.action.fromICloud')}
-                </ThemedText>
-              </Pressable>
-            )}
+            <Pressable
+              style={[styles.sourceModalOption, { backgroundColor: 'rgba(200,200,200,0.18)' }]}
+              onPress={() => handleImportFileDirectly('gdrive')}
+            >
+              <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={22} tintColor="#2196f3" />
+              <ThemedText type="smallBold" style={{ marginLeft: 10, fontSize: 15 }}>
+                {t('repertoire.action.fromGDrive') || 'Google Disk'}
+              </ThemedText>
+            </Pressable>
+
+            <Pressable
+              style={[styles.sourceModalOption, { backgroundColor: 'rgba(200,200,200,0.18)' }]}
+              onPress={() => handleImportFileDirectly('icloud')}
+            >
+              <SymbolView name={{ ios: 'icloud', android: 'cloud', web: 'cloud' }} size={22} tintColor="#4caf50" />
+              <ThemedText type="smallBold" style={{ marginLeft: 10, fontSize: 15 }}>
+                {t('repertoire.action.fromICloud')}
+              </ThemedText>
+            </Pressable>
 
             <Pressable style={styles.cancelModalBtn} onPress={() => setShowSourcePickerModal(false)}>
               <ThemedText type="smallBold" style={{ color: '#e91e63' }}>{t('home.misc.cancel')}</ThemedText>
