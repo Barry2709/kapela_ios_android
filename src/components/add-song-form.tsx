@@ -1,3 +1,4 @@
+import * as WebBrowser from 'expo-web-browser';
 import React, { useState, useRef, useEffect } from 'react';
 import { View, StyleSheet, TextInput, ScrollView, Pressable, Alert, Platform, Modal, Switch, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -37,11 +38,17 @@ const isChordName = (str: string): boolean => {
       const appSchemeUrl = 'googledrive://';
       const webUrl = 'https://drive.google.com';
 
-      const canOpenApp = await Linking.canOpenURL(appSchemeUrl).catch(() => false);
-      if (canOpenApp) {
-        await Linking.openURL(appSchemeUrl);
-      } else {
-        await Linking.openURL(webUrl);
+      let openedApp = false;
+      try {
+        const canOpen = await Linking.canOpenURL(appSchemeUrl);
+        if (canOpen) {
+          await Linking.openURL(appSchemeUrl);
+          openedApp = true;
+        }
+      } catch (e) {}
+
+      if (!openedApp) {
+        await WebBrowser.openBrowserAsync(webUrl);
       }
     } catch (e) {
       try {

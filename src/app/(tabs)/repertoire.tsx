@@ -1,3 +1,4 @@
+import * as WebBrowser from 'expo-web-browser';
 import React, { useEffect, useState, useMemo, useRef, memo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Linking, StyleSheet, View, ScrollView, Pressable, Modal, Alert, Platform, TextInput, ActivityIndicator } from 'react-native';
@@ -139,11 +140,17 @@ export default function RepertoireScreen() {
       const appSchemeUrl = 'googledrive://';
       const webUrl = 'https://drive.google.com';
 
-      const canOpenApp = await Linking.canOpenURL(appSchemeUrl).catch(() => false);
-      if (canOpenApp) {
-        await Linking.openURL(appSchemeUrl);
-      } else {
-        await Linking.openURL(webUrl);
+      let openedApp = false;
+      try {
+        const canOpen = await Linking.canOpenURL(appSchemeUrl);
+        if (canOpen) {
+          await Linking.openURL(appSchemeUrl);
+          openedApp = true;
+        }
+      } catch (e) {}
+
+      if (!openedApp) {
+        await WebBrowser.openBrowserAsync(webUrl);
       }
     } catch (e) {
       try {
