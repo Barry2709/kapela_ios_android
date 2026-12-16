@@ -618,6 +618,7 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
                       ]}
                       onPress={() => {
                         setLanguage(opt.key as any);
+                    AsyncStorage.setItem('appLanguage', opt.key).catch(() => {});
                         setShowLanguageDropdown(false);
                       }}
                     >

@@ -33,7 +33,7 @@ export default function RootLayout() {
   useEffect(() => {
     (async () => {
       try {
-        const savedLang = await AsyncStorage.getItem('appLanguage');
+        const savedLang = (await AsyncStorage.getItem('appLanguage')) || (await AsyncStorage.getItem('@saved_app_language'));
         if (savedLang && (useAppStore.getState().setLanguage)) {
           useAppStore.getState().setLanguage(savedLang as any);
         }

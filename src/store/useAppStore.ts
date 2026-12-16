@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { Band, UserProfile, Role, Song } from '../types';
 
@@ -45,7 +46,13 @@ export const useAppStore = create<AppState>((set) => ({
   songsPlusCache: [],
   setSongsPlusCache: (songs) => set({ songsPlusCache: songs }),
   language: 'system',
-  setLanguage: (lang) => set({ language: lang }),
+  setLanguage: (lang) => {
+    set({ language: lang });
+    if (lang) {
+      AsyncStorage.setItem('appLanguage', lang).catch(() => {});
+      AsyncStorage.setItem('@saved_app_language', lang).catch(() => {});
+    }
+  },
 
   currentUser: null,
   setCurrentUser: (user) => set({ currentUser: user }),
