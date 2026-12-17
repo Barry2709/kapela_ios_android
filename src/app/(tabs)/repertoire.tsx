@@ -135,28 +135,9 @@ const SongRowItemMemo = memo(({
 
 export default function RepertoireScreen() {
 
-  const openGoogleDriveDirectly = async () => {
-    try {
-      const appSchemeUrl = 'googledrive://';
-      const webUrl = 'https://drive.google.com';
-
-      let openedApp = false;
-      try {
-        const canOpen = await Linking.canOpenURL(appSchemeUrl);
-        if (canOpen) {
-          await Linking.openURL(appSchemeUrl);
-          openedApp = true;
-        }
-      } catch (e) {}
-
-      if (!openedApp) {
-        await WebBrowser.openBrowserAsync(webUrl);
-      }
-    } catch (e) {
-      try {
-        await Linking.openURL('https://drive.google.com');
-      } catch (e2) {}
-    }
+  const openGoogleDriveDirectly = () => {
+    setShowSourcePickerModal(false);
+    Linking.openURL('https://drive.google.com').catch(() => {});
   };
 
   const theme = useTheme();
