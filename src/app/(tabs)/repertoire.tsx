@@ -136,7 +136,7 @@ const SongRowItemMemo = memo(({
 export default function RepertoireScreen() {
 
   const openGoogleDriveDirectly = () => {
-    Linking.openURL('https://drive.google.com')
+    Linking.openURL('https://drive.google.com/drive/my-drive')
       .then(() => {
         setShowSourcePickerModal(false);
       })
@@ -528,10 +528,10 @@ export default function RepertoireScreen() {
     setTimeout(async () => {
       if (source === 'gdrive') {
         try {
-          await WebBrowser.openBrowserAsync('https://drive.google.com');
+          await WebBrowser.openBrowserAsync('https://drive.google.com/drive/my-drive');
         } catch (e) {
           try {
-            await Linking.openURL('https://drive.google.com');
+            await Linking.openURL('https://drive.google.com/drive/my-drive');
           } catch (e2) {}
         }
         return;

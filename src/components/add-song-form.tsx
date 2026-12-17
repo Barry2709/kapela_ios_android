@@ -34,7 +34,7 @@ const isChordName = (str: string): boolean => {
 
 
 const openGoogleDriveDirectly = () => {
-  Linking.openURL('https://drive.google.com').catch(() => {});
+  Linking.openURL('https://drive.google.com/drive/my-drive').catch(() => {});
 };
 
 export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDelete, onCancel }: Props) {
@@ -466,8 +466,8 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
           <Pressable
             style={[styles.sourceBtn, { backgroundColor: 'rgba(33,150,243,0.18)', borderColor: 'rgba(33,150,243,0.4)', borderWidth: 1 }]}
             onPress={() => {
-              WebBrowser.openBrowserAsync('https://drive.google.com').catch(() => {
-                Linking.openURL('https://drive.google.com').catch(() => {});
+              WebBrowser.openBrowserAsync('https://drive.google.com/drive/my-drive').catch(() => {
+                Linking.openURL('https://drive.google.com/drive/my-drive').catch(() => {});
               });
             }}
           >
