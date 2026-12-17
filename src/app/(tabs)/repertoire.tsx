@@ -1277,28 +1277,8 @@ export default function RepertoireScreen() {
               onPress={() => handleImportFileDirectly('local')}
             >
               <SymbolView name={{ ios: 'folder', android: 'folder', web: 'folder' }} size={22} tintColor={theme.text} />
-              <ThemedText type="smallBold" style={{ marginLeft: 10, fontSize: 15 }}>
+              <ThemedText type="smallBold" style={{ marginLeft: 10, fontSize: 13, flex: 1 }}>
                 {t('repertoire.action.fromDisk')}
-              </ThemedText>
-            </Pressable>
-
-            <Pressable
-              style={[styles.sourceModalOption, { backgroundColor: 'rgba(200,200,200,0.18)' }]}
-              onPress={openGoogleDriveDirectly}
-            >
-              <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={22} tintColor="#2196f3" />
-              <ThemedText type="smallBold" style={{ marginLeft: 10, fontSize: 15 }}>
-                {t('repertoire.action.fromGDrive') || 'Google Disk'}
-              </ThemedText>
-            </Pressable>
-
-            <Pressable
-              style={[styles.sourceModalOption, { backgroundColor: 'rgba(200,200,200,0.18)' }]}
-              onPress={() => handleImportFileDirectly('icloud')}
-            >
-              <SymbolView name={{ ios: 'icloud', android: 'cloud', web: 'cloud' }} size={22} tintColor="#4caf50" />
-              <ThemedText type="smallBold" style={{ marginLeft: 10, fontSize: 15 }}>
-                {t('repertoire.action.fromICloud')}
               </ThemedText>
             </Pressable>
 
