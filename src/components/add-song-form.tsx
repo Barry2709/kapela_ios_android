@@ -456,29 +456,15 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
 
       {/* Výběr přílohy (z Disku / Google Disk pro Android, z Disku / iCloud pro iOS) */}
       <ThemedText type="smallBold" style={{ marginTop: Spacing.two }}>{t('form.song.fileAttachment')}</ThemedText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one, marginBottom: Spacing.two }}>
+      <View style={{ marginTop: Spacing.one, marginBottom: Spacing.two }}>
         <Pressable
-          style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
+          style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)', paddingVertical: 10, paddingHorizontal: 12 }]}
           onPress={() => handlePickDocument('local')}
         >
-          <SymbolView name={{ ios: 'folder', android: 'folder', web: 'folder' }} size={16} tintColor={theme.text} />
-          <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileLocal')}</ThemedText>
-        </Pressable>
-
-        <Pressable
-          style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
-          onPress={() => openGoogleDriveDirectly()}
-        >
-          <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={16} tintColor="#2196f3" />
-          <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileGDrive')}</ThemedText>
-        </Pressable>
-
-        <Pressable
-          style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
-          onPress={() => handlePickDocument('icloud')}
-        >
-          <SymbolView name={{ ios: 'icloud', android: 'cloud', web: 'cloud' }} size={16} tintColor="#4caf50" />
-          <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileICloud')}</ThemedText>
+          <SymbolView name={{ ios: 'folder', android: 'folder', web: 'folder' }} size={18} tintColor={theme.text} />
+          <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 6, flex: 1 }}>
+            {t('repertoire.action.fromDisk')}
+          </ThemedText>
         </Pressable>
       </View>
 

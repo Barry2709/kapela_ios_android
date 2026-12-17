@@ -127,7 +127,7 @@ const translations = {
 
     'repertoire.action.addSongToRep': 'Přidat novou píseň do repertoáru',
     'repertoire.action.manualEntry': 'Ruční zápis (Napsat z klávesnice)',
-    'repertoire.action.fromDisk': 'Z disku (Lokální paměť / Soubory)',
+    'repertoire.action.fromDisk': 'Depuis le disque / Google / iCloud - utiliser la flèche Parcourir pour sélectionner',
     'repertoire.action.fromGDrive': 'Z Google Disku',
     'repertoire.action.fromICloud': 'Z iCloud Drive',
     'treasury.vehicles.owner': 'Majitel / Řidič:',
@@ -1142,7 +1142,7 @@ const translations = {
 
     'repertoire.action.addSongToRep': 'Pridať novú pieseň do repertoáru',
     'repertoire.action.manualEntry': 'Ručný zápis (Napísať z klávesnice)',
-    'repertoire.action.fromDisk': 'Z disku (Lokálna pamäť / Súbory)',
+    'repertoire.action.fromDisk': 'Depuis le disque / Google / iCloud - utiliser la flèche Parcourir pour sélectionner',
     'repertoire.action.fromGDrive': 'Z Google Disku',
     'repertoire.action.fromICloud': 'Z iCloud Drive',
     'treasury.vehicles.owner': 'Majiteľ / Vodič:',
@@ -2035,7 +2035,7 @@ const translations = {
 
     'repertoire.action.addSongToRep': 'Add new song to repertoire',
     'repertoire.action.manualEntry': 'Manual entry (Type with keyboard)',
-    'repertoire.action.fromDisk': 'From disk (Local storage / Files)',
+    'repertoire.action.fromDisk': 'Depuis le disque / Google / iCloud - utiliser la flèche Parcourir pour sélectionner',
     'repertoire.action.fromGDrive': 'From Google Drive',
     'repertoire.action.fromICloud': 'From iCloud Drive',
     'treasury.vehicles.owner': 'Owner / Driver:',
