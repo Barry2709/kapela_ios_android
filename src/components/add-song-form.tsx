@@ -183,7 +183,7 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
   const handlePickDocument = async (source: 'local' | 'gdrive' | 'icloud') => {
     try {
       const docTypes = (Platform.OS === 'ios' && source === 'icloud')
-        ? ['com.apple.icloud-drive', 'public.data', 'public.content', 'public.item']
+        ? ['com.apple.icloud-drive']
         : '*/*';
 
       const result = await DocumentPicker.getDocumentAsync({
