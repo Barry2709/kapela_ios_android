@@ -34,15 +34,13 @@ const isChordName = (str: string): boolean => {
 
 
   const openGoogleDriveDirectly = async () => {
-  setTimeout(async () => {
+  try {
+    await WebBrowser.openBrowserAsync('https://drive.google.com');
+  } catch (e) {
     try {
       await Linking.openURL('https://drive.google.com');
-    } catch (e) {
-      try {
-        await WebBrowser.openBrowserAsync('https://drive.google.com');
-      } catch (e2) {}
-    }
-  }, 300);
+    } catch (e2) {}
+  }
 };
 
 export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDelete, onCancel }: Props) {
