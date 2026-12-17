@@ -538,21 +538,20 @@ export default function RepertoireScreen() {
   const handleImportFileDirectly = async (source: 'local' | 'gdrive' | 'icloud') => {
     setShowSourcePickerModal(false);
 
-    if (source === 'gdrive') {
-      try {
-        await WebBrowser.openBrowserAsync('https://drive.google.com');
-      } catch (e) {
-        try {
-          await Linking.openURL('https://drive.google.com');
-        } catch (e2) {}
-      }
-      return;
-    }
-
-    if (!activeBand && (repertoireTab as string) !== 'my_songbook' && repertoireTab !== 'zpevnik_plus') return;
-
     // Počkáme 350 ms na kompletní dokončení animace zavření okna na iOS!
     setTimeout(async () => {
+      if (source === 'gdrive') {
+        try {
+          await WebBrowser.openBrowserAsync('https://drive.google.com');
+        } catch (e) {
+          try {
+            await Linking.openURL('https://drive.google.com');
+          } catch (e2) {}
+        }
+        return;
+      }
+
+      if (!activeBand && (repertoireTab as string) !== 'my_songbook' && repertoireTab !== 'zpevnik_plus') return;
       try {
         const result = await DocumentPicker.getDocumentAsync({
           type: '*/*',
