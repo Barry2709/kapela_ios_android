@@ -922,6 +922,16 @@ export default function RepertoireScreen() {
                     </Pressable>
                   )}
 
+                  {/* Modré tlačítko G pro rychlé otevření Google Disku (Hned vedle +) */}
+                  <Pressable
+                    style={[styles.circleAddBtn, { backgroundColor: '#2196f3' }]}
+                    onPress={openGoogleDriveDirectly}
+                  >
+                    <ThemedText type="smallBold" style={{ color: '#fff', fontSize: 16, fontWeight: 'bold' }}>
+                      G
+                    </ThemedText>
+                  </Pressable>
+
                   {/* PŮVODNÍ TLAČÍTKO + PRO JEDNOTLIVÉ PŘIDÁNÍ */}
                   {(activeRoleView !== 'fan' || (repertoireTab as string) === 'my_songbook') && (
                     <Pressable
