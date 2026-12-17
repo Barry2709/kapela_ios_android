@@ -461,21 +461,6 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
           <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4 }}>{t('form.song.fileLocal')}</ThemedText>
         </Pressable>
 
-        {/* Samostatné tlačítko G pro iOS */}
-        {Platform.OS === 'ios' && (
-          <Pressable
-            style={[styles.sourceBtn, { backgroundColor: 'rgba(33,150,243,0.18)', borderColor: 'rgba(33,150,243,0.4)', borderWidth: 1 }]}
-            onPress={() => {
-              WebBrowser.openBrowserAsync('https://drive.google.com/drive/my-drive').catch(() => {
-                Linking.openURL('https://drive.google.com/drive/my-drive').catch(() => {});
-              });
-            }}
-          >
-            <ThemedText type="smallBold" style={{ color: '#2196f3', fontSize: 15, fontWeight: 'bold' }}>G</ThemedText>
-            <ThemedText type="smallBold" style={{ fontSize: 12, marginLeft: 4, color: '#2196f3' }}>Google Disk</ThemedText>
-          </Pressable>
-        )}
-
         <Pressable
           style={[styles.sourceBtn, { backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
           onPress={() => openGoogleDriveDirectly()}

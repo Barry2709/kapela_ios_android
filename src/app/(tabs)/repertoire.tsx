@@ -1294,7 +1294,7 @@ export default function RepertoireScreen() {
 
             <Pressable
               style={[styles.sourceModalOption, { backgroundColor: 'rgba(200,200,200,0.18)' }]}
-              onPress={() => handleImportFileDirectly('gdrive')}
+              onPress={openGoogleDriveDirectly}
             >
               <SymbolView name={{ ios: 'cloud', android: 'cloud', web: 'cloud' }} size={22} tintColor="#2196f3" />
               <ThemedText type="smallBold" style={{ marginLeft: 10, fontSize: 15 }}>
