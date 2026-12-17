@@ -136,8 +136,13 @@ const SongRowItemMemo = memo(({
 export default function RepertoireScreen() {
 
   const openGoogleDriveDirectly = () => {
-    setShowSourcePickerModal(false);
-    Linking.openURL('https://drive.google.com').catch(() => {});
+    Linking.openURL('https://drive.google.com')
+      .then(() => {
+        setShowSourcePickerModal(false);
+      })
+      .catch(() => {
+        setShowSourcePickerModal(false);
+      });
   };
 
   const theme = useTheme();
