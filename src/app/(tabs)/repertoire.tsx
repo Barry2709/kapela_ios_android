@@ -174,6 +174,8 @@ export default function RepertoireScreen() {
   }, [activeRoleView, repertoireTab, activeBand?.isSongbookPublicForFans]);
 
 
+  const [sortMode, setSortMode] = useState<'title_asc' | 'title_desc' | 'created_desc' | 'last_opened_desc'>('title_asc');
+  const [showSortModal, setShowSortModal] = useState(false);
   const [songs, setSongs] = useState<Song[]>([]);
   const [isLoadingSongs, setIsLoadingSongs] = useState(false);
   const [isLoadingSingleSong, setIsLoadingSingleSong] = useState(false);
@@ -678,10 +680,17 @@ export default function RepertoireScreen() {
   };
 
   const openLyricsViewer = (index: number) => {
+    const targetSong = filteredSongs[index];
+    if (targetSong) {
+      targetSong.lastOpenedAt = Date.now();
+      if ((repertoireTab as string) === 'my_songbook') {
+        const updated = mySongs.map(s => s.id === targetSong.id ? { ...s, lastOpenedAt: Date.now() } : s);
+        saveMySongsToDisk(updated);
+      }
+    }
     setSelectedLyricsIndex(index);
     setShowLyricsViewerModal(true);
 
-    const targetSong = filteredSongs[index];
     if (activeRoleView === 'admin' && isLiveSyncActive && targetSong && activeBand?.id) {
       liveSyncService.broadcastSongChange(
         activeBand.id,
@@ -1265,6 +1274,56 @@ export default function RepertoireScreen() {
         />
       </Modal>
 
+      
+      {/* MODAL PRO VOLBU ŘAZENÍ SKLADEB */}
+      <Modal visible={showSortModal} transparent animationType="fade" onRequestClose={() => setShowSortModal(false)}>
+        <Pressable style={styles.modalOverlay} onPress={() => setShowSortModal(false)}>
+          <View style={[styles.dialogModal, { backgroundColor: theme.background, borderColor: theme.backgroundElement }]}>
+            <ThemedText type="subtitle" style={{ fontSize: 18, marginBottom: 14, textAlign: 'center' }}>
+              {t('repertoire.sort.title') || 'Možnosti řazení'}
+            </ThemedText>
+
+            <View style={{ gap: 8, width: '100%' }}>
+              {[
+                { key: 'title_asc', label: t('repertoire.sort.titleAsc') || '🔤 Abecedně (A ➔ Z)' },
+                { key: 'title_desc', label: t('repertoire.sort.titleDesc') || '🔤 Abecedně (Z ➔ A)' },
+                { key: 'created_desc', label: t('repertoire.sort.createdDesc') || '📅 Podle data přidání' },
+                { key: 'last_opened_desc', label: t('repertoire.sort.lastOpenedDesc') || '👁️ Podle posledních otevřených' },
+              ].map(opt => {
+                const isSel = sortMode === opt.key;
+                return (
+                  <Pressable
+                    key={opt.key}
+                    style={[
+                      styles.bandSelectCard,
+                      {
+                        backgroundColor: isSel ? 'rgba(33,150,243,0.2)' : 'rgba(200,200,200,0.12)',
+                        borderColor: isSel ? '#2196f3' : 'rgba(200,200,200,0.3)',
+                      }
+                    ]}
+                    onPress={() => {
+                      setSortMode(opt.key as any);
+                      setShowSortModal(false);
+                    }}
+                  >
+                    <ThemedText type="smallBold" style={{ fontSize: 14, color: isSel ? '#2196f3' : theme.text, flex: 1 }}>
+                      {opt.label}
+                    </ThemedText>
+                    {isSel && (
+                      <SymbolView name={{ ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' }} size={20} tintColor="#2196f3" />
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Pressable style={[styles.cancelModalBtn, { marginTop: 14 }]} onPress={() => setShowSortModal(false)}>
+              <ThemedText type="smallBold" style={{ color: '#e91e63' }}>{t('home.misc.cancel') || 'Zrušit'}</ThemedText>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
+
       {/* Modal pro výběr zdroje souboru / ruční zápis */}
       <Modal visible={showSourcePickerModal} transparent animationType="fade">
         <Pressable style={styles.modalOverlay} onPress={() => setShowSourcePickerModal(false)}>
@@ -1398,6 +1457,21 @@ const styles = StyleSheet.create({
   progressModal: { width: '85%', padding: Spacing.four, borderRadius: Spacing.three, alignItems: 'center' },
   sourceModalOption: { flexDirection: 'row', alignItems: 'center', padding: Spacing.three, borderRadius: Spacing.two },
   cancelModalBtn: { alignItems: 'center', paddingVertical: Spacing.two, marginTop: Spacing.one },
+  dialogModal: {
+    width: '100%',
+    maxWidth: 360,
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  bandSelectCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
   miniSingerChip: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -195,6 +195,7 @@ export interface Song {
   fileName?: string; // Název přiloženého souboru
   fileSource?: 'local' | 'gdrive' | 'icloud'; // Zdroj souboru
   adminNotes?: PersonalNote[]; // Poznámky správy kapely (Admin) sdílené všem členům
+  lastOpenedAt?: number;
   createdAt?: number;
 }
 

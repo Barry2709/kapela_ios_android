@@ -2,6 +2,12 @@ import { useAppStore } from '@/store/useAppStore';
 
 const translations = {
   cs: {
+    'repertoire.sort.title': 'Možnosti řazení',
+    'repertoire.sort.titleAsc': '🔤 Abecedně (A ➔ Z)',
+    'repertoire.sort.titleDesc': '🔤 Abecedně (Z ➔ A)',
+    'repertoire.sort.createdDesc': '📅 Podle data přidání (Nejnovější)',
+    'repertoire.sort.lastOpenedDesc': '👁️ Podle posledních otevřených',
+
     'nav.mySongbook': 'Můj zpěvník',
     'nav.bandSongbooks': 'Kapelní zpěvníky',
     'nav.selectBandSongbookPrompt': 'Vyberte kapelní zpěvník k zobrazení:',
@@ -961,6 +967,12 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   sk: {
+    'repertoire.sort.title': 'Možnosti zoradenia',
+    'repertoire.sort.titleAsc': '🔤 Abecedne (A ➔ Z)',
+    'repertoire.sort.titleDesc': '🔤 Abecedne (Z ➔ A)',
+    'repertoire.sort.createdDesc': '📅 Podľa dátumu pridania',
+    'repertoire.sort.lastOpenedDesc': '👁️ Podľa naposledy otvorených',
+
     'nav.mySongbook': 'Môj spevník',
     'nav.bandSongbooks': 'Kapelné spevníky',
     'nav.selectBandSongbookPrompt': 'Vyberte kapelný spevník na zobrazenie:',
@@ -1911,6 +1923,12 @@ const translations = {
     'tuner.preset.contrabass': 'Kontrabas'
   },
   en: {
+    'repertoire.sort.title': 'Sorting Options',
+    'repertoire.sort.titleAsc': '🔤 Alphabetical (A ➔ Z)',
+    'repertoire.sort.titleDesc': '🔤 Alphabetical (Z ➔ A)',
+    'repertoire.sort.createdDesc': '📅 By date added (Newest)',
+    'repertoire.sort.lastOpenedDesc': '👁️ By recently opened',
+
     'nav.mySongbook': 'My Songbook',
     'nav.bandSongbooks': 'Band Songbooks',
     'nav.selectBandSongbookPrompt': 'Select a band songbook to view:',
@@ -2876,6 +2894,12 @@ const translations = {
     'form.concert.contactRole': ''
   },
   de: {
+    'repertoire.sort.title': 'Sortieroptionen',
+    'repertoire.sort.titleAsc': '🔤 Alphabetisch (A ➔ Z)',
+    'repertoire.sort.titleDesc': '🔤 Alphabetisch (Z ➔ A)',
+    'repertoire.sort.createdDesc': '📅 Nach Hinzufügedatum',
+    'repertoire.sort.lastOpenedDesc': '👁️ Nach zuletzt geöffnet',
+
     'nav.mySongbook': 'Mein Liederbuch',
     'nav.bandSongbooks': 'Liederbücher der Bands',
     'nav.selectBandSongbookPrompt': 'Wählen Sie ein Liederbuch zum Anzeigen:',
@@ -3837,6 +3861,12 @@ const translations = {
     "settings.calendar.googleBotHint": "Für die automatische Synchronisierung teilen Sie Ihren Google-Kalender mit dieser E-Mail:"
   },
   pl: {
+    'repertoire.sort.title': 'Opcje sortowania',
+    'repertoire.sort.titleAsc': '🔤 Alfabetycznie (A ➔ Z)',
+    'repertoire.sort.titleDesc': '🔤 Alfabetycznie (Z ➔ A)',
+    'repertoire.sort.createdDesc': '📅 Według daty dodania',
+    'repertoire.sort.lastOpenedDesc': '👁️ Według ostatnio otwartych',
+
     'nav.mySongbook': 'Mój śpiewnik',
     'nav.bandSongbooks': 'Śpiewniki zespołów',
     'nav.selectBandSongbookPrompt': 'Wybierz śpiewnik zespołu:',
@@ -4798,6 +4828,12 @@ const translations = {
     "settings.calendar.googleBotHint": "Udostępnij swój Kalendarz Google na ten e-mail:"
   },
   es: {
+    'repertoire.sort.title': 'Opciones de ordenamiento',
+    'repertoire.sort.titleAsc': '🔤 Alfabéticamente (A ➔ Z)',
+    'repertoire.sort.titleDesc': '🔤 Alfabéticamente (Z ➔ A)',
+    'repertoire.sort.createdDesc': '📅 Por fecha de adición',
+    'repertoire.sort.lastOpenedDesc': '👁️ Por abiertos recientemente',
+
     'nav.mySongbook': 'Mi cancionero',
     'nav.bandSongbooks': 'Cancioneros de bandas',
     'nav.selectBandSongbookPrompt': 'Seleccione un cancionero de banda:',
@@ -5759,6 +5795,12 @@ const translations = {
     "settings.calendar.googleBotHint": "Comparte tu Google Calendar con este correo:"
   },
   fr: {
+    'repertoire.sort.title': 'Options de tri',
+    'repertoire.sort.titleAsc': '🔤 Alphabétique (A ➔ Z)',
+    'repertoire.sort.titleDesc': '🔤 Alphabétique (Z ➔ A)',
+    'repertoire.sort.createdDesc': '📅 Par date d\'ajout',
+    'repertoire.sort.lastOpenedDesc': '👁️ Par ouverts récemment',
+
     'nav.mySongbook': 'Mon carnet de chants',
     'nav.bandSongbooks': 'Carnets de chants des groupes',
     'nav.selectBandSongbookPrompt': 'Sélectionnez un carnet de chants de groupe :',
