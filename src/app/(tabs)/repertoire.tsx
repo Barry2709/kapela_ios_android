@@ -176,6 +176,21 @@ export default function RepertoireScreen() {
 
   const [sortMode, setSortMode] = useState<'title_asc' | 'title_desc' | 'created_desc' | 'last_opened_desc'>('title_asc');
   const [showSortModal, setShowSortModal] = useState(false);
+  const [lastOpenedMap, setLastOpenedMap] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    AsyncStorage.getItem('@my_songbook_last_opened').then(raw => {
+      if (raw) setLastOpenedMap(JSON.parse(raw));
+    }).catch(() => {});
+  }, []);
+
+  const saveLastOpenedTimestamp = async (songId: string, timestamp: number) => {
+    try {
+      const updated = { ...lastOpenedMap, [songId]: timestamp };
+      setLastOpenedMap(updated);
+      await AsyncStorage.setItem('@my_songbook_last_opened', JSON.stringify(updated));
+    } catch (e) {}
+  };
   const [songs, setSongs] = useState<Song[]>([]);
   const [isLoadingSongs, setIsLoadingSongs] = useState(false);
   const [isLoadingSingleSong, setIsLoadingSingleSong] = useState(false);
@@ -681,8 +696,8 @@ export default function RepertoireScreen() {
 
   const openLyricsViewer = (index: number) => {
     const targetSong = filteredSongs[index];
-    if (targetSong) {
-      targetSong.lastOpenedAt = Date.now();
+    if (targetSong?.id) {
+      saveLastOpenedTimestamp(targetSong.id, Date.now());
       if ((repertoireTab as string) === 'my_songbook') {
         const updated = mySongs.map(s => s.id === targetSong.id ? { ...s, lastOpenedAt: Date.now() } : s);
         saveMySongsToDisk(updated);
