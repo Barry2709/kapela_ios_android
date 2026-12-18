@@ -298,6 +298,9 @@ export function fixCzechDiacritics(str: string): string {
   if (!str) return '';
 
   let text = str
+    // Odstranění BOM, Unicode kosočtverců (\uFFFD) a neviditelných řídicích znaků
+    .replace(/[\uFEFF\uFFFE\uFFFF\uFFFD]/g, '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     // Standard UTF-8 decoded as Win1252 / ISO-8859-1 / CP1250
     .replace(/Ã¡/g, 'á')
     .replace(/Ã©/g, 'é')
