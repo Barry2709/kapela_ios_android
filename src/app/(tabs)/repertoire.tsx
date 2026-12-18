@@ -902,6 +902,14 @@ export default function RepertoireScreen() {
                 </ThemedText>
 
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+                  {/* Tlačítko Řazení skladeb (4 režimy) */}
+                  <Pressable
+                    style={[styles.circleAddBtn, { backgroundColor: sortMode !== 'title_asc' ? '#2196f3' : 'rgba(150,150,150,0.2)' }]}
+                    onPress={() => setShowSortModal(true)}
+                  >
+                    <SymbolView name={{ ios: 'arrow.up.arrow.down', android: 'sort', web: 'sort' }} size={18} tintColor={sortMode !== 'title_asc' ? '#fff' : theme.text} />
+                  </Pressable>
+
                   {/* Tlačítko Znovunačtení z Firebase */}
                   <Pressable
                     style={[styles.circleAddBtn, { backgroundColor: 'rgba(150,150,150,0.2)' }]}
