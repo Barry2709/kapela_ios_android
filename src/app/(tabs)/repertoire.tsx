@@ -133,6 +133,15 @@ const SongRowItemMemo = memo(({
 });
 
 
+
+const ALLOWED_SONG_FILE_EXTENSIONS = ['.txt', '.chordpro', '.pro', '.chopro', '.cho', '.crd', '.tab', '.mss', '.pdf'];
+
+const isSupportedSongFile = (fileName: string): boolean => {
+  if (!fileName) return false;
+  const lower = fileName.toLowerCase().trim();
+  return ALLOWED_SONG_FILE_EXTENSIONS.some(ext => lower.endsWith(ext));
+};
+
 export default function RepertoireScreen() {
 
   const openGoogleDriveDirectly = () => {
@@ -546,6 +555,13 @@ export default function RepertoireScreen() {
         });
 
         if (!result.canceled && result.assets && result.assets.length > 0) {
+        const validAssets = result.assets.filter(asset => isSupportedSongFile(asset.name));
+        if (validAssets.length === 0) {
+          setIsImportingBatch(false);
+          Alert.alert('Neplatný formát souboru', 'Lze přidávat pouze textové soubory a akordy (.txt, .chordpro, .pro, .tab, .pdf)!');
+          return;
+        }
+        result.assets = validAssets;
           setIsImportingBatch(true);
           setImportProgress({ current: 0, total: result.assets.length });
 

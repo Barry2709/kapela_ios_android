@@ -37,6 +37,15 @@ const openGoogleDriveDirectly = () => {
   Linking.openURL('https://drive.google.com/drive/my-drive').catch(() => {});
 };
 
+
+const ALLOWED_SONG_FILE_EXTENSIONS = ['.txt', '.chordpro', '.pro', '.chopro', '.cho', '.crd', '.tab', '.mss', '.pdf'];
+
+const isSupportedSongFile = (fileName: string): boolean => {
+  if (!fileName) return false;
+  const lower = fileName.toLowerCase().trim();
+  return ALLOWED_SONG_FILE_EXTENSIONS.some(ext => lower.endsWith(ext));
+};
+
 export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDelete, onCancel }: Props) {
   const theme = useTheme();
   const { activeBand } = useAppStore();
@@ -193,6 +202,10 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const asset = result.assets[0];
+        if (!isSupportedSongFile(asset.name)) {
+          Alert.alert('Neplatný formát souboru', 'Lze přidávat pouze textové soubory a akordy (.txt, .chordpro, .pro, .tab, .pdf)!');
+          return;
+        }
         setFileUri(asset.uri);
         setFileName(asset.name);
         setFileSource(source);
