@@ -872,8 +872,23 @@ export default function RepertoireScreen() {
   const notLiveCount = activeSongList.length - liveCount;
 
   const filteredSongs = useMemo(() => {
-    return processSongsForView(activeSongList);
-  }, [activeSongList, repertoireTab, filterMode, debouncedSearchText]);
+    const base = processSongsForView(activeSongList);
+    return base.sort((a, b) => {
+      if (sortMode === 'title_desc') {
+        return (b.title || '').localeCompare(a.title || '', 'cs', { numeric: true, sensitivity: 'base' });
+      } else if (sortMode === 'created_desc') {
+        const timeA = a.createdAt || 0;
+        const timeB = b.createdAt || 0;
+        return timeB - timeA;
+      } else if (sortMode === 'last_opened_desc') {
+        const openA = lastOpenedMap[a.id] || a.lastOpenedAt || 0;
+        const openB = lastOpenedMap[b.id] || b.lastOpenedAt || 0;
+        return openB - openA;
+      } else {
+        return (a.title || '').localeCompare(b.title || '', 'cs', { numeric: true, sensitivity: 'base' });
+      }
+    });
+  }, [activeSongList, repertoireTab, filterMode, debouncedSearchText, sortMode, lastOpenedMap]);
 
   // Resetovat viditelný počet při změně hledání nebo záložky
   useEffect(() => {
