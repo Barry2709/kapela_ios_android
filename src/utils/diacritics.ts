@@ -160,15 +160,28 @@ export function decodeBytesToCzechText(bytes: Uint8Array): string {
     return fixCzechDiacritics(str);
   }
 
-  // UTF-16 LE bez BOM (detekce nulových bajtů)
-  let nulls = 0;
-  for (let j = 0; j < Math.min(100, bytes.length); j++) {
-    if (bytes[j] === 0) nulls++;
+  // Detekce UTF-16 LE / BE pro i velmi krátké soubory (od 1 nulového bajtu)
+  let nullsEven = 0;
+  let nullsOdd = 0;
+  const checkLen = Math.min(100, bytes.length);
+  for (let j = 0; j < checkLen; j++) {
+    if (bytes[j] === 0) {
+      if (j % 2 === 0) nullsEven++;
+      else nullsOdd++;
+    }
   }
-  if (nulls > 10) {
+
+  if (nullsOdd > 0 && nullsOdd >= nullsEven) {
     let str = '';
     for (let j = 0; j < bytes.length - 1; j += 2) {
       const code = bytes[j] | (bytes[j + 1] << 8);
+      if (code !== 0) str += String.fromCharCode(code);
+    }
+    return fixCzechDiacritics(str);
+  } else if (nullsEven > 0 && nullsEven > nullsOdd) {
+    let str = '';
+    for (let j = 0; j < bytes.length - 1; j += 2) {
+      const code = (bytes[j] << 8) | bytes[j + 1];
       if (code !== 0) str += String.fromCharCode(code);
     }
     return fixCzechDiacritics(str);
