@@ -672,14 +672,15 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
     }
   };
 
-  // Načtení čerstvého textu z Firebase Storage při otevření skladby (s fallbackem na Firestore)
+  // Načtení čerstvého textu z Firebase Storage při otevření skladby (s garantovaným náběhem pro všechny role)
   useEffect(() => {
     let isMounted = true;
-    if (activeBand && currentSong) {
-      fetchSongTextFromStorage(activeBand.id, currentSong).then(result => {
+    if (currentSong) {
+      const bId = activeBand?.id || currentSong.bandId || 'naplech';
+      fetchSongTextFromStorage(bId, currentSong).then(result => {
         if (!isMounted) return;
 
-        if (result.text && result.text.trim().length > 0 && result.text !== currentSong.lyrics) {
+        if (result?.text && result.text.trim().length > 0 && result.text !== currentSong.lyrics) {
           setSongsList(prev => prev.map(s => s.id === currentSong.id ? { ...s, lyrics: result.text } : s));
         }
       }).catch((err) => {
@@ -687,7 +688,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
       });
     }
     return () => { isMounted = false; };
-  }, [currentIndex, currentSong?.id]);
+  }, [currentIndex, currentSong?.id, activeBand?.id]);
 
   // Efektivní transpozice zobrazených akordů s započítáním Capo: (transpose - capo)
   const effectiveSteps = transpose - capo;
