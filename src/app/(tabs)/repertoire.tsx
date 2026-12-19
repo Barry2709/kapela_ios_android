@@ -560,6 +560,11 @@ export default function RepertoireScreen() {
         });
 
         if (!result.canceled && result.assets && result.assets.length > 0) {
+          setIsImportingBatch(true);
+          setImportProgress({ current: 0, total: result.assets.length });
+          // Asynchronní uvolnění UI vlákna pro okamžité nakreslení okna indikátoru v 0ms bez zčernání
+          await new Promise(r => setTimeout(r, 150));
+
           const validAssets = result.assets.filter(asset => isSupportedSongFile(asset.name));
           if (validAssets.length === 0) {
             setIsImportingBatch(false);
@@ -567,7 +572,6 @@ export default function RepertoireScreen() {
             return;
           }
 
-          setIsImportingBatch(true);
           const total = validAssets.length;
           setImportProgress({ current: 0, total });
 
