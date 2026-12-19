@@ -300,17 +300,14 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
     if (initialSongs && initialSongs.length > 0) {
       setSongsList(prev => {
         if (!prev || prev.length === 0) return initialSongs;
-        if (isMySongbook) return prev;
         return initialSongs.map(fresh => {
           const existing = prev.find(p => p.id === fresh.id);
-          if (existing && existing.lyrics && existing.lyrics !== fresh.lyrics) {
-            return { ...fresh, lyrics: existing.lyrics };
-          }
-          return fresh;
+          const lyricsToUse = (existing?.lyrics && existing.lyrics.trim().length > 0) ? existing.lyrics : fresh.lyrics;
+          return { ...fresh, lyrics: lyricsToUse };
         });
       });
     }
-  }, [initialSongs, isMySongbook]);
+  }, [initialSongs]);
 
 
 
@@ -680,7 +677,7 @@ export function SongLyricsViewer({ songs: initialSongs, initialIndex, onClose, o
       fetchSongTextFromStorage(bId, currentSong).then(result => {
         if (!isMounted) return;
 
-        if (result?.text && result.text.trim().length > 0 && result.text !== currentSong.lyrics) {
+        if (result?.text && result.text.trim().length > 0) {
           setSongsList(prev => prev.map(s => s.id === currentSong.id ? { ...s, lyrics: result.text } : s));
         }
       }).catch((err) => {
