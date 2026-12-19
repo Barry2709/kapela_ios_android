@@ -576,6 +576,8 @@ export default function RepertoireScreen() {
           // Zpracování striktně po 1 písničce pro 100% stabilní paměť RAM (bez zčernání obrazovky)
           for (let i = 0; i < total; i++) {
             setImportProgress({ current: i + 1, total });
+            // Asynchronní uvolnění výpočetního vlákna pro okamžité plynulé překreslení indikátoru na displeji
+            await new Promise(r => setTimeout(r, 10));
             const asset = validAssets[i];
 
             try {
