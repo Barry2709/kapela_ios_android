@@ -219,12 +219,10 @@ export function decodeBytesToCzechText(bytes: Uint8Array): string {
     }
   }
 
-  if (isUtf8 && (hasMultiByte || offset > 0)) {
+  if (isUtf8) {
     try {
       const decodedUtf8 = decodeUtf8Bytes(bytes, offset);
-      if (scoreCzechText(decodedUtf8) >= 0) {
-        return fixCzechDiacritics(decodedUtf8);
-      }
+      return fixCzechDiacritics(decodedUtf8);
     } catch (e) {}
   }
 
