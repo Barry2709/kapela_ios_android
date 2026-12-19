@@ -553,8 +553,12 @@ export default function RepertoireScreen() {
 
       if (!activeBand && (repertoireTab as string) !== 'my_songbook' && repertoireTab !== 'zpevnik_plus') return;
       try {
+        const docTypes = Platform.OS === 'ios'
+          ? ['com.apple.icloud-drive']
+          : ['text/plain', 'text/*', 'application/octet-stream'];
+
         const result = await DocumentPicker.getDocumentAsync({
-          type: '*/*',
+          type: docTypes as any,
           copyToCacheDirectory: Platform.OS === 'ios',
           multiple: true,
         });
