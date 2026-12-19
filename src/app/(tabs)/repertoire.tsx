@@ -555,7 +555,7 @@ export default function RepertoireScreen() {
       try {
         const result = await DocumentPicker.getDocumentAsync({
           type: '*/*',
-          copyToCacheDirectory: true,
+          copyToCacheDirectory: Platform.OS === 'ios',
           multiple: true,
         });
 
