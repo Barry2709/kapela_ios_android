@@ -1506,15 +1506,39 @@ export const fetchSongTextFromStorage = async (
     }
 
     if (song.title) {
-      const storageFilename = getSongStorageFilename(song.title, song.fileName);
-      const pathBand = (bandId && bandId !== 'global_zpevnik_plus') ? `${BANDS_COLLECTION}/${bandId}/songs/${storageFilename}` : null;
-      const pathPlus = `Zpevnik_plus/${storageFilename}`;
+      const cleanTitle = song.title.replace(/^\d+[\.\s_\-]+/, '').trim();
+      const filenameCandidates = [
+        getSongStorageFilename(song.title, song.fileName),
+        getSongStorageFilename(cleanTitle, song.fileName),
+        song.fileName,
+      ].filter((f, idx, self) => !!f && self.indexOf(f) === idx);
 
-      // PRO NAŠE PÍSNĚ: Zkusit NEJPRVE složku konkrétní kapely, kde leží upravený soubor!
-      if (pathBand) {
+      for (const fname of filenameCandidates) {
+        if (!fname) continue;
+        const pathBand = (bandId && bandId !== 'global_zpevnik_plus') ? `${BANDS_COLLECTION}/${bandId}/songs/${fname}` : null;
+        const pathPlus = `Zpevnik_plus/${fname}`;
+
+        // PRO NAŠE PÍSNĚ: Zkusit NEJPRVE složku konkrétní kapely, kde leží upravený soubor!
+        if (pathBand) {
+          try {
+            const bandStorageRef = ref(storage, pathBand);
+            const downloadUrl = await getDownloadURL(bandStorageRef);
+            if (downloadUrl) {
+              const resp = await fetch(downloadUrl);
+              if (resp.ok) {
+                const text = await resp.text();
+                if (text && text.trim().length > 0) {
+                  return { text: fixCzechDiacritics(text), isOffline: false };
+                }
+              }
+            }
+          } catch (bandErr) {}
+        }
+
+        // Až poté zkusit globální složku Zpevnik_plus
         try {
-          const bandStorageRef = ref(storage, pathBand);
-          const downloadUrl = await getDownloadURL(bandStorageRef);
+          const storageRef = ref(storage, pathPlus);
+          const downloadUrl = await getDownloadURL(storageRef);
           if (downloadUrl) {
             const resp = await fetch(downloadUrl);
             if (resp.ok) {
@@ -1524,23 +1548,8 @@ export const fetchSongTextFromStorage = async (
               }
             }
           }
-        } catch (bandErr) {}
+        } catch (plusErr) {}
       }
-
-      // Až poté zkusit globální složku Zpevnik_plus
-      try {
-        const storageRef = ref(storage, pathPlus);
-        const downloadUrl = await getDownloadURL(storageRef);
-        if (downloadUrl) {
-          const resp = await fetch(downloadUrl);
-          if (resp.ok) {
-            const text = await resp.text();
-            if (text && text.trim().length > 0) {
-              return { text: fixCzechDiacritics(text), isOffline: false };
-            }
-          }
-        }
-      } catch (plusErr) {}
     }
   } catch (err) {
     console.log("Firebase Storage není dostupné / Offline, načítám z lokální paměti:", err);
