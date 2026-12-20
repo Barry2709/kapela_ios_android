@@ -510,7 +510,7 @@ export default function RepertoireScreen() {
           const text = await FileSystem.readAsStringAsync(asset.uri, {
             encoding: FileSystem.EncodingType.UTF8,
           });
-          if (text && text.trim().length > 0) {
+          if (text && text.trim().length > 0 && !text.includes('\u0000') && !text.includes('\uFFFD')) {
             return fixCzechDiacritics(text);
           }
         } catch (e1) {}
