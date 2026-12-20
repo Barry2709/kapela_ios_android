@@ -197,7 +197,7 @@ export function AddSongForm({ initialSong, isZpevnikPlus = false, onSave, onDele
 
       const result = await DocumentPicker.getDocumentAsync({
         type: docTypes as any,
-        copyToCacheDirectory: Platform.OS === 'ios',
+        copyToCacheDirectory: true,
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
