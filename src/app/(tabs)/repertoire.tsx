@@ -505,17 +505,7 @@ export default function RepertoireScreen() {
     if (!asset?.uri) return '';
     try {
       if (Platform.OS !== 'web') {
-        // 1. Nativní čtení UTF-8 textu z disku
-        try {
-          const text = await FileSystem.readAsStringAsync(asset.uri, {
-            encoding: FileSystem.EncodingType.UTF8,
-          });
-          if (text && text.trim().length > 0 && !text.includes('\u0000') && !text.includes('\uFFFD')) {
-            return fixCzechDiacritics(text);
-          }
-        } catch (e1) {}
-
-        // 2. Záložní čtení binárních bajtů přes Base64 -> decodeBytesToCzechText (pro CP1250, UTF-16)
+        // Čtení čistých neporušených binárních bajtů přes Base64 -> decodeBytesToCzechText (Android & iOS)
         try {
           const base64Str = await FileSystem.readAsStringAsync(asset.uri, {
             encoding: FileSystem.EncodingType.Base64,
@@ -526,10 +516,10 @@ export default function RepertoireScreen() {
               return decodeBytesToCzechText(bytes);
             }
           }
-        } catch (e2) {}
+        } catch (e1) {}
       }
 
-      // 3. Web fallback
+      // Web fallback
       if (asset.file && typeof asset.file.arrayBuffer === 'function') {
         const buf = await asset.file.arrayBuffer();
         if (buf && buf.byteLength > 0) {
