@@ -557,27 +557,32 @@ export default function RepertoireScreen() {
           ? ['com.apple.icloud-drive']
           : ['text/plain', 'text/*', 'application/octet-stream'];
 
+        // Zapneme indikátor nahrávání v 0ms PŘED spuštěním výběru souborů (zabezpečí okno proti zčernání na Androidu)
+        setIsImportingBatch(true);
+        setImportProgress({ current: 0, total: 0 });
+        await new Promise(r => setTimeout(r, 100));
+
         const result = await DocumentPicker.getDocumentAsync({
           type: docTypes as any,
           copyToCacheDirectory: true,
           multiple: true,
         });
 
-        if (!result.canceled && result.assets && result.assets.length > 0) {
-          setIsImportingBatch(true);
-          setImportProgress({ current: 0, total: result.assets.length });
-          // Asynchronní uvolnění UI vlákna pro okamžité nakreslení okna indikátoru v 0ms bez zčernání
-          await new Promise(r => setTimeout(r, 150));
+        if (result.canceled || !result.assets || result.assets.length === 0) {
+          setIsImportingBatch(false);
+          return;
+        }
 
-          const validAssets = result.assets.filter(asset => isSupportedSongFile(asset.name));
-          if (validAssets.length === 0) {
-            setIsImportingBatch(false);
-            Alert.alert('Neplatný formát souboru', 'Lze přidávat pouze textové soubory a akordy (.txt, .chordpro, .pro, .tab, .pdf)!');
-            return;
-          }
+        const validAssets = result.assets.filter(asset => isSupportedSongFile(asset.name));
+        if (validAssets.length === 0) {
+          setIsImportingBatch(false);
+          Alert.alert('Neplatný formát souboru', 'Lze přidávat pouze textové soubory a akordy (.txt, .chordpro, .pro, .tab, .pdf)!');
+          return;
+        }
 
-          const total = validAssets.length;
-          setImportProgress({ current: 0, total });
+        const total = validAssets.length;
+        setImportProgress({ current: 0, total });
+        await new Promise(r => setTimeout(r, 50));
 
           const newlyImportedMySongs: Song[] = [];
 
@@ -672,7 +677,6 @@ export default function RepertoireScreen() {
           } else {
             loadSongs();
           }
-        }
       } catch (e) {
         setIsImportingBatch(false);
         console.error("Nepodařilo se nahrát soubory:", e);
