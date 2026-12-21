@@ -101,6 +101,7 @@
       [
         "react-native-android-widget",
         {
+          "src": "./src/widgets/widget-task-handler.tsx",
           "widgets": [
             {
               "name": "ConcertWidget",
