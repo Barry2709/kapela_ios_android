@@ -10,6 +10,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { Concert, OrganizerContact } from '@/types';
 import { SetlistEditorModal } from './setlist-editor-modal';
 import { useTranslation } from '@/utils/i18n';
+import { getCurrencyInfo } from '@/utils/currency';
 
 interface Props {
   initialConcert?: Concert;
@@ -21,6 +22,7 @@ export function AddConcertForm({ initialConcert, onSave, onCancel }: Props) {
   const theme = useTheme();
   const { activeBand } = useAppStore();
   const { t } = useTranslation();
+  const currencyInfo = getCurrencyInfo(activeBand?.currency);
   const whatToTakePresets = activeBand?.whatToTakePresets || [];
 
   const [selectedWhatToTake, setSelectedWhatToTake] = useState<string[]>(
@@ -323,12 +325,12 @@ export function AddConcertForm({ initialConcert, onSave, onCancel }: Props) {
       />
 
       {/* Cena / Honorář */}
-      <ThemedText type="smallBold" style={{ marginTop: Spacing.two }}>{t('form.concert.price')}</ThemedText>
+      <ThemedText type="smallBold" style={{ marginTop: Spacing.two }}>{t('form.concert.price')} ({currencyInfo.symbol})</ThemedText>
       <TextInput
         style={[styles.input, { color: theme.text, backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
         value={price}
         onChangeText={setPrice}
-        placeholder={t('form.concert.pricePlaceholder')}
+        placeholder={t('form.common.examplePrice', { price: currencyInfo.exampleConcertPrice })}
         placeholderTextColor={theme.textSecondary}
       />
 

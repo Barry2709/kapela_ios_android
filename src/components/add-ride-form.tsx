@@ -9,6 +9,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { Ride, Vehicle, Concert } from '@/types';
 import { fetchCurrentFuelPrices, FuelPrices } from '@/services/fuelPriceService';
 import { useTranslation } from '@/utils/i18n';
+import { useAppStore } from '@/store/useAppStore';
+import { formatMoney, getCurrencyInfo, getCurrencySymbol } from '@/utils/currency';
 
 interface Props {
   initialRide?: Ride | null;
@@ -40,13 +42,25 @@ const roundCustomHundreds = (amount: number): number => {
 export function AddRideForm({ initialRide, vehicles, concerts, onSave, onCancel }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { activeBand } = useAppStore();
+  const bandCurrency = activeBand?.currency || 'CZK';
+  const currencyInfo = getCurrencyInfo(bandCurrency);
+  const currencySymbol = getCurrencySymbol(bandCurrency);
+  const isCzk = bandCurrency === 'CZK';
+
+  const getDefaultFuelPrice = (fuelType?: string) => {
+    const f = (fuelType || 'nafta') as 'benzin' | 'nafta' | 'elektro';
+    return currencyInfo.defaultFuelPrices[f] ?? currencyInfo.defaultFuelPrices.nafta;
+  };
 
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(initialRide?.vehicleId || vehicles[0]?.id || '');
   const [destination, setDestination] = useState(initialRide?.destination || '');
   const [driverName, setDriverName] = useState(initialRide?.driverName || vehicles[0]?.owner || t('form.ride.defaultDriver'));
   const [distanceKmStr, setDistanceKmStr] = useState(initialRide?.distanceKm ? initialRide.distanceKm.toString() : '100');
   const [selectedPreset, setSelectedPreset] = useState<'ccs' | 'discount' | 'highway'>('ccs');
-  const [fuelPriceStr, setFuelPriceStr] = useState(initialRide?.fuelPrice ? initialRide.fuelPrice.toString() : '50.20');
+  const [fuelPriceStr, setFuelPriceStr] = useState(
+    initialRide?.fuelPrice ? initialRide.fuelPrice.toString() : getDefaultFuelPrice(vehicles[0]?.fuel).toFixed(2)
+  );
   const [autoExpense, setAutoExpense] = useState(initialRide?.addedToTreasury ?? true);
 
   const [isFetchingPrices, setIsFetchingPrices] = useState(false);
@@ -55,11 +69,18 @@ export function AddRideForm({ initialRide, vehicles, concerts, onSave, onCancel 
   const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId) || vehicles[0];
 
   const loadLivePrices = async () => {
+    if (!isCzk) {
+      setPriceSourceInfo(`${currencyInfo.flag} ${currencyInfo.label}`);
+      if (selectedVehicle && !initialRide) {
+        setFuelPriceStr(getDefaultFuelPrice(selectedVehicle.fuel).toFixed(2));
+      }
+      return;
+    }
     setIsFetchingPrices(true);
     try {
       const prices = await fetchCurrentFuelPrices();
       setPriceSourceInfo(`${prices.source}`);
-      if (selectedVehicle) {
+      if (selectedVehicle && !initialRide) {
         const fuelType = selectedVehicle.fuel as 'benzin' | 'nafta' | 'elektro';
         const fallbackPrice = fuelType === 'nafta' ? 50.20 : (fuelType === 'benzin' ? 45.63 : 8.50);
         const livePrice = (prices[fuelType] && prices[fuelType] >= 32.0 && prices[fuelType] <= 65.0) ? prices[fuelType] : fallbackPrice;
@@ -74,18 +95,22 @@ export function AddRideForm({ initialRide, vehicles, concerts, onSave, onCancel 
 
   useEffect(() => {
     loadLivePrices();
-  }, []);
+  }, [bandCurrency]);
 
   // Při změně vozidla nebo přednastavení aktualizujeme předvyplněnou cenu paliva
   useEffect(() => {
     if (selectedVehicle) {
       setDriverName(selectedVehicle.owner || t('form.ride.driverDefault'));
-      const preset = FUEL_PRICE_PRESETS[selectedPreset];
-      const fuelType = selectedVehicle.fuel as 'benzin' | 'nafta' | 'elektro';
-      const defaultPrice = preset[fuelType] || 37.50;
-      setFuelPriceStr(defaultPrice.toFixed(2));
+      if (isCzk) {
+        const preset = FUEL_PRICE_PRESETS[selectedPreset];
+        const fuelType = selectedVehicle.fuel as 'benzin' | 'nafta' | 'elektro';
+        const defaultPrice = preset[fuelType] || 37.50;
+        setFuelPriceStr(defaultPrice.toFixed(2));
+      } else if (!initialRide) {
+        setFuelPriceStr(getDefaultFuelPrice(selectedVehicle.fuel).toFixed(2));
+      }
     }
-  }, [selectedVehicleId, selectedPreset]);
+  }, [selectedVehicleId, selectedPreset, bandCurrency]);
 
   const consumptionNum = parseFloat(selectedVehicle?.consumption.replace(',', '.') || '6.5') || 6.5;
   const distanceKmNum = parseFloat(distanceKmStr.replace(',', '.')) || 0;
@@ -94,7 +119,8 @@ export function AddRideForm({ initialRide, vehicles, concerts, onSave, onCancel 
   // Výpočet: (km * spotřeba / 100) * cena_paliva
   const consumedUnits = (distanceKmNum * consumptionNum) / 100;
   const rawCost = consumedUnits * fuelPriceNum;
-  const totalCostNum = roundCustomHundreds(rawCost);
+  // Pro CZK zaokrouhlujeme dle pravidla na stovky, pro ostatní měny na celé jednotky
+  const totalCostNum = isCzk ? roundCustomHundreds(rawCost) : Math.round(rawCost);
 
   const formatDateDDMMYYYY = (d: Date) => {
     const day = String(d.getDate()).padStart(2, '0');
@@ -212,7 +238,8 @@ export function AddRideForm({ initialRide, vehicles, concerts, onSave, onCancel 
         placeholderTextColor={theme.textSecondary}
       />
 
-      {/* ŽIVÝ WEBOVÝ CENÍK PALIV */}
+      {/* ŽIVÝ WEBOVÝ CENÍK PALIV (pro CZK) */}
+      {isCzk && (
       <ThemedView type="backgroundElement" style={styles.webPriceBox}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flex: 1, marginRight: 8 }}>
@@ -262,6 +289,7 @@ export function AddRideForm({ initialRide, vehicles, concerts, onSave, onCancel 
           })}
         </ScrollView>
       </ThemedView>
+      )}
 
       {/* Počet ujetých km & Aktuální cena paliva */}
       <View style={styles.row}>
@@ -278,12 +306,12 @@ export function AddRideForm({ initialRide, vehicles, concerts, onSave, onCancel 
         </View>
 
         <View style={{ flex: 1 }}>
-          <ThemedText type="smallBold">{t('form.ride.fuelPriceLabel')}</ThemedText>
+          <ThemedText type="smallBold">{t('form.ride.fuelPriceLabel')} ({currencySymbol})</ThemedText>
           <TextInput
             style={[styles.input, { color: theme.text, backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
             value={fuelPriceStr}
             onChangeText={setFuelPriceStr}
-            placeholder="36.50"
+            placeholder={getDefaultFuelPrice(selectedVehicle?.fuel).toFixed(2)}
             placeholderTextColor={theme.textSecondary}
             keyboardType="numeric"
           />
@@ -301,7 +329,7 @@ export function AddRideForm({ initialRide, vehicles, concerts, onSave, onCancel 
             {t('form.ride.payoutLabel')}
           </ThemedText>
           <ThemedText type="subtitle" style={{ fontWeight: 'bold', color: '#4caf50', fontSize: 24 }}>
-            {totalCostNum} Kč
+            {formatMoney(totalCostNum, bandCurrency)}
           </ThemedText>
         </View>
       </ThemedView>
@@ -311,7 +339,7 @@ export function AddRideForm({ initialRide, vehicles, concerts, onSave, onCancel 
         <View style={{ flex: 1, marginRight: 8 }}>
           <ThemedText type="smallBold">{t('form.ride.autoDeduct')}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            {t('form.ride.autoDeductMsg', { amount: totalCostNum })}
+            {t('form.ride.autoDeductMsg', { amount: formatMoney(totalCostNum, bandCurrency) })}
           </ThemedText>
         </View>
         <Switch

@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/useAppStore';
 import { useTranslation } from '@/utils/i18n';
+import { formatPriceString } from '@/utils/currency';
 import { Concert, Rehearsal, Inquiry, BandMember, AttendanceStatus, AttendanceRecord } from '@/types';
 import {
   getBandMembers,
@@ -77,7 +78,7 @@ export function AttendanceQueueModal() {
               date: c.date,
               time: c.startTime,
               location: c.location,
-              details: c.price ? `Honorář: ${c.price}` : c.notes,
+              details: c.price ? `${t('home.concert.price')}${formatPriceString(c.price, activeBand?.currency)}` : c.notes,
               rawEvent: c,
             });
           }

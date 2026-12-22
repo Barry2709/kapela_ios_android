@@ -27,6 +27,7 @@ import { EditBandForm } from '@/components/edit-band-form';
 import { StageplanModal, shareConcertStageplan } from '@/components/stageplan-modal';
 import { TunerModal } from '@/components/tuner-modal';
 import { useTranslation } from '@/utils/i18n';
+import { formatPriceString } from '@/utils/currency';
 
 import { Animated, Easing } from 'react-native';
 
@@ -1447,7 +1448,7 @@ export default function HomeScreen() {
                               {concert.price ? (
                                 <View style={styles.detailRow}>
                                   <ThemedText type="smallBold" themeColor="textSecondary">{t('home.concert.price')}</ThemedText>
-                                  <ThemedText type="small" style={{ fontWeight: 'bold' }}>{concert.price}</ThemedText>
+                                  <ThemedText type="small" style={{ fontWeight: 'bold' }}>{formatPriceString(concert.price, activeBand?.currency)}</ThemedText>
                                 </View>
                               ) : null}
 

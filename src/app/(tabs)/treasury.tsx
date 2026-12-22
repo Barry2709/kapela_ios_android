@@ -32,6 +32,7 @@ import {
 import { AddVehicleForm } from '@/components/add-vehicle-form';
 import { AddRideForm } from '@/components/add-ride-form';
 import { useTranslation } from '@/utils/i18n';
+import { formatMoney, getCurrencySymbol } from '@/utils/currency';
 
 interface TreasuryItem {
   id: string;
@@ -302,9 +303,11 @@ export default function TreasuryScreen() {
 
   const totalBalance = actualIncome - totalExpense;
 
+  const bandCurrency = activeBand?.currency || 'CZK';
+  const currencySymbol = getCurrencySymbol(bandCurrency);
+
   const formatCurrency = (val: number) => {
-    const formatted = Math.abs(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return `${val < 0 ? '-' : ''}${formatted} Kč`;
+    return formatMoney(val, bandCurrency);
   };
 
   const getCleanTitle = (rawTitle?: string): string => {
@@ -576,7 +579,10 @@ export default function TreasuryScreen() {
             try {
               await deleteAllTransactions(activeBand.id);
               setTransactions([]);
-              Alert.alert(t('treasury.alert.resetSuccessTitle'), t('treasury.alert.resetSuccessMsg'));
+              Alert.alert(
+                t('treasury.alert.resetSuccessTitle'),
+                t('treasury.alert.resetSuccessMsg', { zero: formatMoney(0, bandCurrency) })
+              );
             } catch (e) {
               console.error("Chyba při vynulování pokladny:", e);
               Alert.alert(t('home.attendance.errorTitle'), t('treasury.alert.resetError'));
@@ -629,7 +635,7 @@ export default function TreasuryScreen() {
               
 
               {/* Částka */}
-              <ThemedText type="smallBold">{t('treasury.form.amountLabel')}</ThemedText>
+              <ThemedText type="smallBold">{t('treasury.form.amountLabelCurrency', { currency: currencySymbol })}</ThemedText>
               <TextInput
                 style={[
                   styles.input,
@@ -825,7 +831,7 @@ export default function TreasuryScreen() {
                               </View>
                               <View style={styles.paramTag}>
                                 <ThemedText type="small" style={{ fontSize: 11 }}>
-                                  ⛽ Cena paliva: {ride.fuelPrice} Kč/jednotku
+                                  ⛽ {t('form.ride.fuelPriceShort')}: {ride.fuelPrice} {currencySymbol}/{t('form.ride.unitShort')}
                                 </ThemedText>
                               </View>
                               {ride.addedToTreasury && (

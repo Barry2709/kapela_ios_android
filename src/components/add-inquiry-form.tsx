@@ -9,6 +9,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/utils/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { Inquiry } from '@/types';
+import { getCurrencyInfo } from '@/utils/currency';
 
 const EVENT_TYPES = [
   'Festival',
@@ -29,11 +30,13 @@ interface Props {
 export function AddInquiryForm({ existingEvents = [], followedBands = [], onSave, onCancel }: Props) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { currentUser } = useAppStore();
+  const { currentUser, activeBand } = useAppStore();
 
   const [selectedBandId, setSelectedBandId] = useState<string>(
     (followedBands && followedBands.length > 0 ? followedBands[0].id : '') || ''
   );
+  const targetBand = followedBands?.find((b) => b.id === selectedBandId) || activeBand;
+  const currencyInfo = getCurrencyInfo(targetBand?.currency);
   const [title, setTitle] = useState('');
   const [eventType, setEventType] = useState('Festival');
   const [location, setLocation] = useState('');
@@ -270,12 +273,12 @@ export function AddInquiryForm({ existingEvents = [], followedBands = [], onSave
       />
 
       {/* Nabízená cena */}
-      <ThemedText type="smallBold">{t('form.inquiry.price')}</ThemedText>
+      <ThemedText type="smallBold">{t('form.inquiry.price')} ({currencyInfo.symbol})</ThemedText>
       <TextInput
         style={[styles.input, { color: theme.text, backgroundColor: 'rgba(200,200,200,0.18)', borderColor: 'rgba(200,200,200,0.3)' }]}
         value={offeredPrice}
         onChangeText={setOfferedPrice}
-        placeholder={t('form.inquiry.pricePlaceholder')}
+        placeholder={t('form.common.examplePrice', { price: currencyInfo.exampleInquiryPrice })}
         placeholderTextColor={theme.textSecondary}
       />
 

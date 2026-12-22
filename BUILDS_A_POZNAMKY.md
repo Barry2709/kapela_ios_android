@@ -17,8 +17,8 @@
 4. **🛡️ Nedotknutelnost fungujícího kódu:**
    - Zásadně nerozbíjet ani nepřemazávat již funkční okolní komponenty, logiku ani zavedené datové struktury ve Firebase Firestore.
 
-5. **🚀 Tiché neblokující EAS Updates:**
-   - Odesílání bezdrátových aktualizací (`eas update`) probíhá na pozadí, bez zbytečných a otravných čekacích smyček v chatu.
+5. **🚀 Povinné tiché neblokující EAS Updates po každé úpravě:**
+   - Po každé dokončené úpravě kódu se **automaticky a povinně** odešle bezdrátová aktualizace (`EAS_SKIP_AUTO_FINGERPRINT=1` + `eas update --branch production --environment production --non-interactive --message "..."`) na větev `production`, bez zbytečných čekacích smyček v chatu.
 
 6. **⚡ Okamžitá odezva UI (Optimistic Updates):**
    - Interaktivní tlačítka (docházka, Jdu/Nejdu) musí vizuálně reagovat v paměti zařízení okamžitě bez čekání na databázi a bez problikávání celého seznamu.

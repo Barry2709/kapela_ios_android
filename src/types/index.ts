@@ -9,6 +9,9 @@ export interface StageplanMember {
   y: number; // Procentuální pozice (0-100) pro responzivitu
 }
 
+// Podporované měny aplikace
+export type CurrencyCode = 'CZK' | 'EUR' | 'USD' | 'PLN' | 'GBP' | 'CHF';
+
 export interface Band {
   isSongbookPublicForFans?: boolean;
   id: string;
@@ -16,6 +19,7 @@ export interface Band {
   logoUri?: string;
   genre?: string;
   country?: string; // ISO kód země původu (např. 'CZ')
+  currency?: CurrencyCode; // Zvolená měna kapely (výchozí 'CZK')
   description?: string;
   web?: string; // Odkaz na web kapely
   facebook?: string; // Odkaz na Facebook

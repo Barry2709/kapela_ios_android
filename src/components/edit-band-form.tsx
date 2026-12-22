@@ -15,7 +15,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/useAppStore';
 import * as Clipboard from 'expo-clipboard';
-import { Band, BandMember, Fan } from '@/types';
+import { Band, BandMember, CurrencyCode, Fan } from '@/types';
 import { saveUserLanguageToFirebase, updateBand, getBandMembers, addBandMember, updateBandMember, getBandFans, addFanToBand, updateFanInBand, deleteFanFromBand } from '@/services/firebaseService';
 import { AddMemberForm } from './add-member-form';
 import { AddFanForm } from './add-fan-form';
@@ -24,6 +24,7 @@ import { StageplanModal } from './stageplan-modal';
 import { CountryPickerModal } from './country-picker-modal';
 import { getCountryDisplayName } from '@/constants/countries';
 import { useTranslation } from '@/utils/i18n';
+import { SUPPORTED_CURRENCIES, getCurrencyInfo } from '@/utils/currency';
 import * as WebBrowser from 'expo-web-browser';
 import * as Google from 'expo-auth-session/providers/google';
 import { ResponseType } from 'expo-auth-session';
@@ -157,10 +158,18 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
   const [selectedLocalCalId, setSelectedLocalCalId] = useState('');
   const [showLocalCalDropdown, setShowLocalCalDropdown] = useState(false);
   const [showLanguageDropdown, setShowLanguageDropdown] = useState(false);
+  const [currency, setCurrency] = useState<CurrencyCode>(band.currency || 'CZK');
+  const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
   const [showGoogleAuthModal, setShowGoogleAuthModal] = useState(false);
   const [isBasicInfoOpen, setIsBasicInfoOpen] = useState(true);
   const [isSocialsOpen, setIsSocialsOpen] = useState(false);
   const [isCalendarsOpen, setIsCalendarsOpen] = useState(false);
+
+  useEffect(() => {
+    setCurrency(band.currency || 'CZK');
+  }, [band.currency]);
+
+  const currentCurrencyObj = getCurrencyInfo(currency);
 
   const languageOptions = [
     { key: 'system', label: t('settings.language.system'), flag: '⚙️' },
@@ -686,6 +695,50 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
                   size={20}
                   tintColor={theme.textSecondary}
                 />
+              </Pressable>
+            </ThemedView>
+
+            {/* 0b. Volba měny kapely (pouze Kapelník může měnit) */}
+            <ThemedView type="backgroundElement" style={styles.techSummaryCard}>
+              <ThemedText type="default" style={{ fontWeight: 'bold', fontSize: 16, marginBottom: 4 }}>
+                💰 {t('settings.currency.title')}
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary" style={{ marginBottom: 8, fontSize: 12 }}>
+                {activeRoleView === 'admin'
+                  ? t('settings.currency.desc')
+                  : t('settings.currency.onlyAdmin')}
+              </ThemedText>
+
+              <Pressable
+                style={[
+                  styles.dropdownSelectBtn,
+                  {
+                    backgroundColor: 'rgba(200,200,200,0.18)',
+                    borderColor: 'rgba(200,200,200,0.3)',
+                    opacity: activeRoleView === 'admin' ? 1 : 0.7,
+                  }
+                ]}
+                onPress={() => {
+                  if (activeRoleView === 'admin') {
+                    setShowCurrencyDropdown(true);
+                  } else {
+                    Alert.alert(t('settings.currency.title'), t('settings.currency.onlyAdmin'));
+                  }
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <ThemedText style={{ fontSize: 18 }}>{currentCurrencyObj.flag}</ThemedText>
+                  <ThemedText type="smallBold" style={{ color: theme.text, fontSize: 14 }}>
+                    {currentCurrencyObj.code} — {currentCurrencyObj.label}
+                  </ThemedText>
+                </View>
+                {activeRoleView === 'admin' && (
+                  <SymbolView
+                    name={{ ios: 'chevron.down', android: 'arrow_drop_down', web: 'arrow_drop_down' }}
+                    size={20}
+                    tintColor={theme.textSecondary}
+                  />
+                )}
               </Pressable>
             </ThemedView>
 
@@ -1633,6 +1686,62 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
             <Pressable
               style={{ alignSelf: 'center', marginTop: 16, paddingVertical: 8, paddingHorizontal: 16 }}
               onPress={() => setShowLanguageDropdown(false)}
+            >
+              <ThemedText type="smallBold" style={{ color: '#e91e63' }}>{t('setlist.pickerClose')}</ThemedText>
+            </Pressable>
+          </ThemedView>
+        </Pressable>
+      </Modal>
+
+      {/* Modal pro výběr měny kapely */}
+      <Modal visible={showCurrencyDropdown} transparent animationType="fade" onRequestClose={() => setShowCurrencyDropdown(false)}>
+        <Pressable style={styles.modalOverlay} onPress={() => setShowCurrencyDropdown(false)}>
+          <ThemedView type="backgroundElement" style={styles.dropdownModalCard}>
+            <ThemedText type="subtitle" style={{ fontSize: 18, marginBottom: 16, textAlign: 'center' }}>
+              💰 {t('settings.currency.selectPrompt')}
+            </ThemedText>
+
+            <View style={{ gap: 8 }}>
+              {SUPPORTED_CURRENCIES.map((opt) => {
+                const isSelected = currency === opt.code;
+                return (
+                  <Pressable
+                    key={opt.code}
+                    style={[
+                      styles.dropdownOptionRow,
+                      {
+                        backgroundColor: isSelected ? 'rgba(76,175,80,0.18)' : 'rgba(200,200,200,0.1)',
+                        borderColor: isSelected ? '#4caf50' : 'rgba(200,200,200,0.2)',
+                      }
+                    ]}
+                    onPress={() => {
+                      setCurrency(opt.code);
+                      setShowCurrencyDropdown(false);
+                      onSave({ currency: opt.code });
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                      <ThemedText style={{ fontSize: 20 }}>{opt.flag}</ThemedText>
+                      <View>
+                        <ThemedText type="smallBold" style={{ color: isSelected ? '#4caf50' : theme.text, fontSize: 15 }}>
+                          {opt.code} ({opt.symbol})
+                        </ThemedText>
+                        <ThemedText type="small" themeColor="textSecondary" style={{ fontSize: 11 }}>
+                          {opt.label}
+                        </ThemedText>
+                      </View>
+                    </View>
+                    {isSelected && (
+                      <SymbolView name={{ ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' }} size={20} tintColor="#4caf50" />
+                    )}
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Pressable
+              style={{ alignSelf: 'center', marginTop: 16, paddingVertical: 8, paddingHorizontal: 16 }}
+              onPress={() => setShowCurrencyDropdown(false)}
             >
               <ThemedText type="smallBold" style={{ color: '#e91e63' }}>{t('setlist.pickerClose')}</ThemedText>
             </Pressable>

@@ -43,6 +43,7 @@ import { cs, sk, enUS } from 'date-fns/locale';
 import { format as formatFns } from 'date-fns';
 import { useTranslation } from '@/utils/i18n';
 import { openNavigationOptions } from '@/services/navigationService';
+import { formatPriceString } from '@/utils/currency';
 import { inviteFriendsToConcert } from '@/services/shareService';
 import { createGoogleCalendarEventOAuth, updateGoogleCalendarEventOAuth, deleteGoogleCalendarEventOAuth } from '@/services/googleCalendarService';
 import { syncEventToLocalCalendar, deleteEventFromLocalCalendar, parseEventDate, openInGoogleCalendarPrefilled, openGoogleCalendarAtDate } from '@/services/calendarSyncService';
@@ -1199,7 +1200,7 @@ const handleSaveAbsence = async (absenceData: Omit<Absence, 'id'>) => {
         {concert.price ? (
           <View style={styles.detailRow}>
             <ThemedText type="smallBold" themeColor="textSecondary">{t('home.concert.price')}</ThemedText>
-            <ThemedText type="small" style={{ fontWeight: 'bold' }}>{concert.price}</ThemedText>
+            <ThemedText type="small" style={{ fontWeight: 'bold' }}>{formatPriceString(concert.price, activeBand?.currency)}</ThemedText>
           </View>
         ) : null}
 
@@ -1671,6 +1672,11 @@ const handleSaveAbsence = async (absenceData: Omit<Absence, 'id'>) => {
                     <ThemedText type="small" themeColor="textSecondary" style={{ marginTop: 2 }}>
                       📅 {inquiry.date} • 📍 {inquiry.location}
                     </ThemedText>
+                    {inquiry.offeredPrice ? (
+                      <ThemedText type="smallBold" style={{ marginTop: 4, color: '#4caf50' }}>
+                        💰 {t('form.inquiry.price')}: {formatPriceString(inquiry.offeredPrice, activeBand?.currency)}
+                      </ThemedText>
+                    ) : null}
                     {inquiry.notes ? (
                       <ThemedText type="small" style={{ marginTop: 4 }}>
                         💬 {inquiry.notes}

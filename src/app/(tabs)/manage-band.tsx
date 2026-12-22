@@ -29,6 +29,22 @@ export default function ManageBandScreen() {
 
       setActiveBand(updatedBand);
       await AsyncStorage.setItem('savedBand', JSON.stringify(updatedBand));
+
+      // Aktualizovat kapelu také v uložených relacích (savedSessions)
+      try {
+        const sessionsStr = await AsyncStorage.getItem('savedSessions');
+        if (sessionsStr) {
+          const sessions = JSON.parse(sessionsStr);
+          if (Array.isArray(sessions)) {
+            const updatedSessions = sessions.map((s: any) =>
+              s.band?.id === activeBand.id || s.band?.id === updatedBand.id
+                ? { ...s, band: updatedBand }
+                : s
+            );
+            await AsyncStorage.setItem('savedSessions', JSON.stringify(updatedSessions));
+          }
+        }
+      } catch {}
     } catch (e: any) {
       Alert.alert(t('band.edit.errorTitle'), e.message || t('band.edit.errorMsg'));
       console.error("Nepodařilo se upravit profil kapely", e);
