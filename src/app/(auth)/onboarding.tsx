@@ -392,6 +392,13 @@ export default function OnboardingScreen() {
       <ThemedView style={styles.container}>
         <SafeAreaView style={styles.safeArea}>
           <ScrollView contentContainerStyle={{ flexGrow: 1, padding: Spacing.four, justifyContent: 'center' }} >
+            <View style={{ alignItems: 'center', marginBottom: Spacing.two }}>
+              <Image
+                source={require('@/assets/images/app-logo.png')}
+                style={{ width: 120, height: 120 }}
+                contentFit="contain"
+              />
+            </View>
             <ThemedText type="subtitle" style={styles.mainTitle}>{t('onboarding.welcome')}</ThemedText>
             <ThemedText type="default" style={styles.subTitle}>{t('onboarding.selectRole')}</ThemedText>
 
