@@ -1020,7 +1020,7 @@ export function EditBandForm({ band, onSave, onCancel }: Props) {
               </ThemedText>
               <View style={styles.techRow}>
                 <ThemedText type="smallBold">{t('band.edit.sysApp')}</ThemedText>
-                <ThemedText type="small">Band Management App</ThemedText>
+                <ThemedText type="small">Band Manager</ThemedText>
               </View>
               <View style={styles.techRow}>
                 <ThemedText type="smallBold">{t('band.edit.sysVer')}</ThemedText>

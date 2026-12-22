@@ -202,7 +202,7 @@ export function generatePdfHtmlForBand(band: Band, concert?: Concert, members: B
         </div>
         <div style="font-size: 10px; text-align: right; color: #666;">
           Stageplan & Technický Rider<br>
-          <em>Aplikace Kapela</em>
+          <em>Band Manager</em>
         </div>
       </div>
 
@@ -354,8 +354,8 @@ export const generateNamedPdfFile = async (html: string, bandName: string, conce
       const pdfDoc = await PDFDocument.load(pdfBytes);
       pdfDoc.setTitle(fileName);
       pdfDoc.setSubject(`Stageplan ${bandName}`);
-      pdfDoc.setProducer('Kapela App');
-      pdfDoc.setCreator('Kapela App');
+      pdfDoc.setProducer('Band Manager');
+      pdfDoc.setCreator('Band Manager');
       const savedBytes = await pdfDoc.save();
       finalBase64 = bytesToBase64(savedBytes);
       console.log("PDF vnitřní binární metadata /Title úspěšně přepsána na:", fileName);

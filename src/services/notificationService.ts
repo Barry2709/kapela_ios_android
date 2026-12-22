@@ -81,7 +81,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
 
     if (Platform.OS === 'android' && Notifications.setNotificationChannelAsync) {
       await Notifications.setNotificationChannelAsync('kapela_push_v2', {
-        name: 'Kapela Notifikace',
+        name: 'Band Manager',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: '#e91e63',
